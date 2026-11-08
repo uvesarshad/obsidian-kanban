@@ -26,6 +26,8 @@ import zhTW from './locale/zh-tw';
 const localeMap: { [k: string]: Partial<Lang> } = {
   ar,
   cz,
+  // Obsidian's language code for Czech is `cs`; keep `cz` for old installs.
+  cs: cz,
   da,
   de,
   en,
