@@ -4,7 +4,6 @@ import { t } from 'src/lang/helpers';
 import { c } from '../helpers';
 
 // New strings fall back to English until the locale files carry the key.
-const tr = (text: string): string => (t(text as any) as string) || text;
 
 /**
  * Small modal to edit the card template of one lane. Save calls `onSave` with
@@ -25,11 +24,11 @@ export class LaneTemplateModal extends Modal {
     contentEl.empty();
     this.modalEl.addClass(c('lane-template-modal'));
 
-    this.titleEl.setText(tr('Card template…'));
+    this.titleEl.setText(t('Card template…'));
 
     contentEl.createEl('p', {
       cls: c('lane-template-help'),
-      text: tr('Lines after the first title line: notes and `- [ ]` checklist items'),
+      text: t('Lines after the first title line: notes and `- [ ]` checklist items'),
     });
 
     const textarea = contentEl.createEl('textarea', {
@@ -41,13 +40,13 @@ export class LaneTemplateModal extends Modal {
 
     const buttons = contentEl.createDiv({ cls: c('lane-template-buttons') });
 
-    const save = buttons.createEl('button', { cls: 'mod-cta', text: tr('Save') });
+    const save = buttons.createEl('button', { cls: 'mod-cta', text: t('Save') });
     save.onclick = () => {
       this.onSave(textarea.value);
       this.close();
     };
 
-    const clear = buttons.createEl('button', { text: tr('Clear') });
+    const clear = buttons.createEl('button', { text: t('Clear') });
     clear.onclick = () => {
       this.onSave('');
       this.close();

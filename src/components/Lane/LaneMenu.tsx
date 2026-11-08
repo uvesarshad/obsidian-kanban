@@ -156,7 +156,7 @@ export function useSettingsMenu({ setEditState, path, lane }: UseSettingsMenuPar
       .addItem((item) => {
         item
           .setIcon('lucide-list-checks')
-          .setTitle(((t as any)('Card template…') as string) || 'Card template…')
+          .setTitle(t('Card template…'))
           .onClick(() => {
             const title = lane.data.title;
             const initial = getLaneTemplate(stateManager.getSetting('lane-card-templates'), title);
