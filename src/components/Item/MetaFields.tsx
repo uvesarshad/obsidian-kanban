@@ -28,7 +28,6 @@ const NATIVE_DATE = 'YYYY-MM-DD';
 const NATIVE_TIME = 'HH:mm';
 
 interface NativeFieldProps {
-  icon: string;
   type: 'date' | 'time';
   /** Value in the native input's format, or '' when unset. */
   value: string;
@@ -42,11 +41,10 @@ interface NativeFieldProps {
  * A native date / time input with a clear button. Native inputs work inside an
  * Obsidian modal (no floating picker to position or stack above it) and on mobile.
  */
-function NativeField({ icon, type, value, label, clearLabel, onPick, onClear }: NativeFieldProps) {
+function NativeField({ type, value, label, clearLabel, onPick, onClear }: NativeFieldProps) {
   return (
     <span className={`${c('popup-meta-chip')} ${value ? 'is-set' : 'is-empty'}`}>
       <label className={c('popup-meta-chip-main')}>
-        <Icon name={icon} />
         <input
           type={type}
           className={c('popup-meta-native')}
@@ -172,7 +170,6 @@ export function MetaFields({ draft }: { draft: CardDraft }) {
   return (
     <div className={c('popup-meta')}>
       <NativeField
-        icon="lucide-calendar"
         type="date"
         value={date ? moment(date).format(NATIVE_DATE) : ''}
         label={t('Add date')}
@@ -187,7 +184,6 @@ export function MetaFields({ draft }: { draft: CardDraft }) {
       />
 
       <NativeField
-        icon="lucide-clock"
         type="time"
         value={parsedTime && parsedTime.isValid() ? parsedTime.format(NATIVE_TIME) : ''}
         label={t('Add time')}

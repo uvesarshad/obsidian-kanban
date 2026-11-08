@@ -175,7 +175,8 @@ export enum EditingState {
 export type EditState = EditCoordinates | EditingState;
 
 export function isEditing(state: EditState): state is EditCoordinates {
-  if (state === null) return false;
+  // Editors that are not started by a click (the card popup) pass no state at all.
+  if (state === null || state === undefined) return false;
   if (typeof state === 'number') return false;
   return true;
 }
