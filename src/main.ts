@@ -18,6 +18,7 @@ import { StateManager } from './StateManager';
 import { DateSuggest, TimeSuggest } from './components/Editor/suggest';
 import { getParentWindow } from './dnd/util/getWindow';
 import { hasFrontmatterKey } from './helpers';
+import { ChangedFileInfo, queueFileChange, scheduleIdle } from './helpers/fileChangeScope';
 import { t } from './lang/helpers';
 import { basicFrontmatter, frontmatterKey } from './parsers/common';
 
@@ -526,17 +527,53 @@ export default class KanbanPlugin extends Plugin {
       })
     );
 
-    const notifyFileChange = debounce(
-      (file: TFile) => {
+    // Changes are collected (the debounce alone would keep only the last file), flushed
+    // 2 s after the last one, and each open board then decides in an idle slot whether it
+    // needs to do anything (see helpers/fileChangeScope.ts).
+    const pendingFileChanges = new Map<string, ChangedFileInfo>();
+    const createdPaths = new Set<string>();
+
+    const flushFileChanges = debounce(
+      () => {
+        const changes = Array.from(pendingFileChanges.values());
+        pendingFileChanges.clear();
+        createdPaths.clear();
+
+        if (!changes.length) return;
+
         this.stateManagers.forEach((manager) => {
-          if (manager.file !== file) {
-            manager.onFileMetadataChange();
-          }
+          scheduleIdle(window, () => {
+            if (!this.stateManagers.has(manager.file)) return;
+            manager.onFilesChanged(changes);
+          });
         });
       },
       2000,
       true
     );
+
+    this.register(() => {
+      flushFileChanges.cancel();
+      pendingFileChanges.clear();
+      createdPaths.clear();
+    });
+
+    const notifyFileChange = (file: TFile) => {
+      if (!(file instanceof TFile)) return;
+      queueFileChange(pendingFileChanges, file.path, createdPaths.delete(file.path));
+      flushFileChanges();
+    };
+
+    // Obsidian fires `create` for every file while the vault loads; only track real creations.
+    app.workspace.onLayoutReady(() => {
+      this.registerEvent(
+        app.vault.on('create', (file) => {
+          if (file instanceof TFile && file.extension === 'md') {
+            createdPaths.add(file.path);
+          }
+        })
+      );
+    });
 
     this.registerEvent(
       app.vault.on('modify', (file) => {

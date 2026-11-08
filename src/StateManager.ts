@@ -6,8 +6,20 @@ import { KanbanView } from './KanbanView';
 import { KanbanSettings, SettingRetrievers } from './Settings';
 import { getDefaultDateFormat, getDefaultTimeFormat } from './components/helpers';
 import { Board, BoardTemplate, Item } from './components/types';
+import {
+  ChangedFileInfo,
+  buildBoardLinkIndex,
+  decideFileChangeScope,
+  metadataKeysDependOnOtherFiles,
+} from './helpers/fileChangeScope';
 import { ListFormat } from './parsers/List';
-import { BaseFormat, frontmatterKey, shouldRefreshBoard } from './parsers/common';
+import {
+  BaseFormat,
+  frontmatterKey,
+  getLinkedPageMetadata,
+  shouldRefreshBoard,
+} from './parsers/common';
+import { hydrateItem } from './parsers/helpers/hydrateBoard';
 import { getTaskStatusDone } from './parsers/helpers/inlineMetadata';
 import { defaultDateTrigger, defaultMetadataPosition, defaultTimeTrigger } from './settingHelpers';
 
@@ -15,8 +27,11 @@ export class StateManager {
   onEmpty: () => void;
   getGlobalSettings: () => KanbanSettings;
 
-  stateReceivers: Array<(state: Board) => void> = [];
-  settingsNotifiers: Map<keyof KanbanSettings, Array<() => void>> = new Map();
+  stateReceivers: Set<(state: Board) => void> = new Set();
+  settingsNotifiers: Map<keyof KanbanSettings, Set<() => void>> = new Map();
+
+  /** Epoch ms of the last full markdown parse (see helpers/fileChangeScope). */
+  lastFullParseAt: number = 0;
 
   viewSet: Set<KanbanView> = new Set();
   compiledSettings: KanbanSettings = {};
@@ -180,15 +195,40 @@ export class StateManager {
     }
   }
 
+  /** Returns an unsubscribe function that removes exactly this receiver. */
+  subscribeState(receiver: (state: Board) => void): () => void {
+    this.stateReceivers.add(receiver);
+    return () => {
+      this.stateReceivers.delete(receiver);
+    };
+  }
+
+  /** Returns an unsubscribe function; drops the key's set once it is empty. */
+  subscribeSetting(key: keyof KanbanSettings, receiver: () => void): () => void {
+    let notifiers = this.settingsNotifiers.get(key);
+
+    if (!notifiers) {
+      notifiers = new Set();
+      this.settingsNotifiers.set(key, notifiers);
+    }
+
+    notifiers.add(receiver);
+
+    return () => {
+      const current = this.settingsNotifiers.get(key);
+      if (!current) return;
+      current.delete(receiver);
+      if (current.size === 0) this.settingsNotifiers.delete(key);
+    };
+  }
+
   useState(): Board {
     const [state, setState] = useState(this.state);
 
     useEffect(() => {
-      this.stateReceivers.push((state) => setState(state));
+      const unsubscribe = this.subscribeState((state) => setState(state));
       setState(this.state);
-      return () => {
-        this.stateReceivers.remove(setState);
-      };
+      return unsubscribe;
     }, []);
 
     return state;
@@ -198,17 +238,7 @@ export class StateManager {
     const [state, setState] = useState<KanbanSettings[K]>(this.getSetting(key));
 
     useEffect(() => {
-      const receiver = () => setState(this.getSetting(key));
-
-      if (this.settingsNotifiers.has(key)) {
-        this.settingsNotifiers.get(key).push(receiver);
-      } else {
-        this.settingsNotifiers.set(key, [receiver]);
-      }
-
-      return () => {
-        this.settingsNotifiers.get(key).remove(receiver);
-      };
+      return this.subscribeSetting(key, () => setState(this.getSetting(key)));
     }, []);
 
     return state;
@@ -303,6 +333,7 @@ export class StateManager {
 
   getParsedBoard(data: string) {
     const trimmedContent = data.trim();
+    this.lastFullParseAt = Date.now();
 
     let board: Board = {
       ...BoardTemplate,
@@ -349,8 +380,99 @@ export class StateManager {
     );
   }
 
+  /** Full re-parse regardless of what changed (pre-A2 behaviour). */
   onFileMetadataChange() {
     this.reparseBoardFromMd();
+  }
+
+  /**
+   * Called (batched, when idle) after files elsewhere in the vault changed. Only does the
+   * work the change requires; see helpers/fileChangeScope for the rules.
+   */
+  onFilesChanged(changes: ChangedFileInfo[]) {
+    if (!this.state || !this.getAView()) return;
+
+    const metadataKeys = (this.getSetting('metadata-keys') || []).map((k) => k.metadataKey);
+    const dataviewEnabled = !!(this.app as any).plugins?.enabledPlugins?.has('dataview');
+
+    const scope = decideFileChangeScope(
+      {
+        boardPath: this.file.path,
+        index: this.hasError() ? null : buildBoardLinkIndex(this.state),
+        dependsOnAnyFile: metadataKeysDependOnOtherFiles(metadataKeys, dataviewEnabled),
+        hasDateColors: !!this.getSetting('date-colors')?.length,
+        lastFullParseAt: this.lastFullParseAt,
+        now: Date.now(),
+      },
+      changes
+    );
+
+    if (scope.kind === 'reparse') {
+      this.reparseBoardFromMd();
+    } else if (scope.kind === 'rehydrate') {
+      this.refreshLinkedItems(scope.paths);
+    }
+  }
+
+  /**
+   * Re-reads linked-page metadata for the cards whose link resolves to one of `paths`, and
+   * re-hydrates only those cards. The board markdown is unchanged, so no re-parse is needed.
+   * Falls back to a full re-parse if any affected link no longer resolves to the same file.
+   */
+  refreshLinkedItems(paths: Set<string>) {
+    const board = this.state;
+    let changed = false;
+    let needsReparse = false;
+
+    const lanes = board.children.map((lane) => {
+      let laneChanged = false;
+
+      const items = lane.children.map((item) => {
+        const linkedPath = item.data.metadata.file?.path;
+        if (!linkedPath || !paths.has(linkedPath)) return item;
+
+        const accessor = item.data.metadata.fileAccessor;
+        const file = accessor
+          ? this.app.metadataCache.getFirstLinkpathDest(accessor.target, this.file.path)
+          : null;
+
+        if (!file || file.path !== linkedPath) {
+          needsReparse = true;
+          return item;
+        }
+
+        laneChanged = true;
+
+        // Mirrors what the parser stores: embeds keep the file's stat, plain links carry
+        // the linked page's metadata (parsers/parseMarkdown.ts).
+        let next: Item;
+
+        if (accessor.isEmbed) {
+          const fileAccessor = { ...accessor, stats: file.stat } as typeof accessor;
+          next = update(item, { data: { metadata: { fileAccessor: { $set: fileAccessor } } } });
+        } else {
+          const { fileMetadata, fileMetadataOrder } = getLinkedPageMetadata(this, file);
+          next = update(item, {
+            data: { metadata: { $merge: { fileMetadata, fileMetadataOrder } } },
+          });
+        }
+
+        return hydrateItem(this, next);
+      });
+
+      if (!laneChanged) return lane;
+      changed = true;
+      return update(lane, { children: { $set: items } });
+    });
+
+    if (needsReparse) {
+      this.reparseBoardFromMd();
+      return;
+    }
+
+    if (changed) {
+      this.setState(update(board, { children: { $set: lanes } }), false);
+    }
   }
 
   async reparseBoardFromMd() {
