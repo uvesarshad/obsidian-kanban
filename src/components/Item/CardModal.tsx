@@ -23,7 +23,6 @@ type Shortcut = 'save' | 'prev' | 'next';
  */
 type Phase = 'open' | 'busy' | 'closing' | 'closed';
 
-// New strings; `as any` until they are added to the locale files.
 const removedMessage = () =>
   t('This card was removed while the popup was open. Your text was copied to the clipboard.');
 const changedMessage = () => t('This card changed while you were editing it.');
