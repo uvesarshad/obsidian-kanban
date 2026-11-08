@@ -1804,13 +1804,6 @@ body:not(.native-scrollbars) .kanban-plugin__scroll-container::-webkit-scrollbar
   flex-direction: column;
   gap: var(--size-4-2);
 
-  .kanban-plugin__card-popup-title {
-    width: 100%;
-    font-size: var(--font-ui-large);
-    font-weight: var(--font-semibold);
-    padding: var(--size-4-2);
-  }
-
   .kanban-plugin__card-popup-section-header {
     display: flex;
     justify-content: space-between;
@@ -1835,60 +1828,6 @@ body:not(.native-scrollbars) .kanban-plugin__scroll-container::-webkit-scrollbar
     &:focus-within {
       border-color: var(--background-modifier-border-focus);
     }
-  }
-
-  .kanban-plugin__card-popup-progress-bar {
-    height: 4px;
-    border-radius: 2px;
-    background: var(--background-modifier-border);
-    overflow: hidden;
-
-    &::after {
-      content: '';
-      display: block;
-      height: 100%;
-      width: var(--progress, 0%);
-      background: var(--interactive-accent);
-      transition: width 150ms ease;
-    }
-  }
-
-  .kanban-plugin__card-popup-checklist {
-    display: flex;
-    flex-direction: column;
-    gap: var(--size-2-2);
-  }
-
-  .kanban-plugin__card-popup-check-row {
-    display: flex;
-    align-items: center;
-    gap: var(--size-4-2);
-
-    input[type='text'] {
-      flex: 1;
-      background: transparent;
-      border-color: transparent;
-
-      &:hover,
-      &:focus {
-        border-color: var(--background-modifier-border);
-      }
-
-      &.is-done {
-        text-decoration: line-through;
-        color: var(--text-faint);
-      }
-    }
-  }
-
-  .kanban-plugin__card-popup-add {
-    align-self: flex-start;
-    display: flex;
-    align-items: center;
-    gap: var(--size-2-2);
-    box-shadow: none;
-    background: transparent;
-    color: var(--text-muted);
   }
 
   .kanban-plugin__card-popup-footer {

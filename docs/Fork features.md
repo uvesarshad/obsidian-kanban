@@ -4,24 +4,21 @@ This fork adds a card popup and a few board conveniences on top of the original 
 
 ## Card popup
 
-Click a card to open it in a popup (setting **Clicking a card**; the other choice keeps the original "double-click to edit inline"). Inline editing is always available from the card menu → **Edit card**, and **Open card** opens the popup from the menu.
+By default (setting **Clicking a card**) a single click edits the card's name in place and a double-click opens the popup. The other choice keeps the original behaviour (double-click edits the whole card; the popup is available from the card menu → **Open card**). The card menu always offers **Edit card** too.
 
-The popup edits three things, all stored inside the card's own list item:
+The popup shows the card as two things, both stored inside the card's own list item:
 
 ```
-- [ ] Card title [assignee:: Sam] @{2026-11-08} #tag
-  Notes lines…
-  - [ ] checklist item
-  - [x] done item
+- [ ] [[Linked note]] Card title @{2026-11-08} #tag
+  Notes, in normal markdown…
+  - [ ] a checklist line is just markdown in the notes
 ```
 
-- **Title and fields**: date, time, tags and assignee chips write the same inline syntax the board already understands (`@{date}`, `@@{time}`, `#tag`, `[assignee:: name]`).
-- **Notes**: a markdown editor with an Edit / Preview toggle.
-- **Checklist**: add, tick, delete and drag to reorder items. `Alt+↑/↓` moves the focused item, `Mod+Shift+Enter` adds an item at the end.
+- **Title**: a one-line live-preview editor (links show as links, not `[[ ]]`).
+- **Date, time and tags**: fields above the notes that write the same inline syntax the board understands (`@{date}`, `@@{time}`, `#tag`) into the title line.
+- **Notes**: one live-preview markdown editor holding everything after the title line, including checklist lines, headings and nested bullets.
 - **Navigation**: previous / next card in the same list (`Alt+←/→` outside text fields).
 - **Saving**: closing the popup (Done, `Mod+Enter`, `Esc`, clicking outside) saves. If the card was changed elsewhere while the popup was open you are asked which version to keep; if it was deleted, your text is copied to the clipboard instead of being written anywhere.
-
-After saving, the stored order of a card's text is always title → notes → checklist.
 
 ## Card display
 
@@ -29,6 +26,7 @@ After saving, the stored order of a card's text is always title → notes → ch
 
 ## Lanes
 
+- **List colors**: list menu → *Set color…* gives a list a color (preset or custom); the list header is tinted and its cards get a colored edge.
 - **Card limit warning**: a list with a card limit shows a "full" style at the limit and a stronger warning over it.
 - **Compact cards**: list menu → *Compact cards* shows only the first line of each card in that list.
 - **Card template…**: list menu → *Card template…* sets text (notes and `- [ ]` items) appended to every new card created in that list.
