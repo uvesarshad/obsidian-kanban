@@ -1,4 +1,4 @@
-import Choices, { Choices as IChoices } from 'choices.js';
+import type { Choices as IChoices } from 'choices.js';
 import update from 'immutability-helper';
 import { App, Setting, TFile, TFolder, Vault } from 'obsidian';
 
@@ -89,7 +89,9 @@ export function createSearchSelect({
   return (setting: Setting) => {
     setting.controlEl.createEl('select', {}, (el) => {
       // el must be in the dom, so we setTimeout
-      el.win.setTimeout(() => {
+      el.win.setTimeout(async () => {
+        // choices.js is only needed by the settings UI, so it is loaded on first use
+        const { default: Choices } = await import('choices.js');
         let list = choices;
 
         const [value, globalValue] = manager.getSetting(key, local);
