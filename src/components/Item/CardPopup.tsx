@@ -1,15 +1,15 @@
-import { useContext, useEffect, useRef } from 'preact/hooks';
+import { EditorView } from '@codemirror/view';
+import { useContext, useRef } from 'preact/hooks';
 import { t } from 'src/lang/helpers';
 
 import { Icon } from '../Icon/Icon';
 import { KanbanContext } from '../context';
 import { c } from '../helpers';
-import { ChecklistEditor } from './ChecklistEditor';
 import { MetaFields } from './MetaFields';
 import { NotesEditor } from './NotesEditor';
+import { TitleEditor } from './TitleEditor';
 import { CardDraft } from './cardDraft';
 import { CardSiblings, getSiblings } from './cardLookup';
-import { useDraft } from './useDraft';
 
 interface CardPopupProps {
   draft: CardDraft;
@@ -64,13 +64,7 @@ export function CardPopup({ draft, itemId, onPrev, onNext, onDone }: CardPopupPr
   // Live board, so the position and the ends stay right if it changes meanwhile.
   const board = stateManager.useState();
   const siblings = getSiblings(board, itemId);
-  const { title } = useDraft(draft);
-  const titleRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    // Open ready to type, but don't pop the keyboard on a card that has a title.
-    if (!draft.title) titleRef.current?.focus();
-  }, [itemId]);
+  const notesRef = useRef<EditorView>(null);
 
   return (
     <div className={c('card-popup')}>
@@ -78,29 +72,21 @@ export function CardPopup({ draft, itemId, onPrev, onNext, onDone }: CardPopupPr
         <CardNav siblings={siblings} onPrev={onPrev} onNext={onNext} />
       )}
 
-      <input
-        ref={titleRef}
-        type="text"
-        className={c('card-popup-title')}
-        value={title}
-        placeholder={t('Card title')}
-        onInput={(e) => draft.setTitle((e.target as HTMLInputElement).value)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' && !e.metaKey && !e.ctrlKey) {
-            e.preventDefault();
-            (e.target as HTMLElement)
-              .closest(`.${c('card-popup')}`)
-              ?.querySelector<HTMLElement>('.cm-content')
-              ?.focus();
-          }
-        }}
+      {/* Every section is keyed by card so stepping to another card starts it fresh
+          (the editors are seeded only once, on mount). */}
+      <TitleEditor
+        key={`title-${itemId}`}
+        draft={draft}
+        onEnter={() => notesRef.current?.focus()}
+        onDone={onDone}
       />
 
-      {/* Keyed by card so stepping to another card starts every section fresh
-          (the notes editor in particular is seeded only once). */}
       <MetaFields key={`meta-${itemId}`} draft={draft} />
-      <NotesEditor key={`notes-${itemId}`} draft={draft} onDone={onDone} />
-      <ChecklistEditor key={`check-${itemId}`} draft={draft} />
+
+      <div className={c('card-popup-section-header')}>
+        <span>{t('Notes')}</span>
+      </div>
+      <NotesEditor key={`notes-${itemId}`} draft={draft} editorRef={notesRef} onDone={onDone} />
 
       <div className={c('card-popup-footer')}>
         <button className="mod-cta" onClick={onDone}>

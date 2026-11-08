@@ -1,4 +1,4 @@
-/* popup-meta — one wrapping row of date / time / tags / assignee fields under the
+/* popup-meta — one wrapping row of date / time / tags fields under the
    popup title. Uses Obsidian CSS variables only, so it follows light/dark themes. */
 
 .kanban-plugin__card-popup {
@@ -85,8 +85,7 @@
     }
   }
 
-  .kanban-plugin__popup-meta-chip .kanban-plugin__icon,
-  .kanban-plugin__popup-meta-assignee .kanban-plugin__icon {
+  .kanban-plugin__popup-meta-chip .kanban-plugin__icon {
     display: inline-flex;
     flex: 0 0 auto;
 
@@ -100,7 +99,7 @@
     white-space: nowrap;
   }
 
-  // Free-text inputs (tag, assignee): compact, borderless until focused.
+  // Free-text input (tag): compact, borderless until focused.
   .kanban-plugin__popup-meta-input {
     height: auto;
     min-height: var(--input-height, 30px);
@@ -138,23 +137,63 @@
     width: 8em;
   }
 
-  .kanban-plugin__popup-meta-assignee {
+  // Native date / time input inside a chip: look like the chip's text, not a form field.
+  .kanban-plugin__popup-meta-native {
+    width: auto;
+    height: auto;
+    min-height: inherit;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: inherit;
+    font-family: inherit;
+    font-size: inherit;
+    cursor: pointer;
+
+    &:focus,
+    &:focus-visible {
+      box-shadow: none;
+    }
+  }
+
+  .kanban-plugin__popup-meta-chip.is-empty .kanban-plugin__popup-meta-native {
+    color: var(--text-faint);
+  }
+
+  // The explicit "add tag" button next to the tag input.
+  .kanban-plugin__popup-meta-tag-add {
     display: inline-flex;
     align-items: center;
-    gap: var(--size-2-2);
-    color: var(--text-faint);
+    justify-content: center;
+    min-height: var(--input-height, 30px);
+    margin: 0;
+    padding: 0 var(--size-4-2);
+    border: 1px solid var(--background-modifier-border);
+    border-radius: var(--radius-m);
+    background: var(--background-secondary);
+    box-shadow: none;
+    color: var(--text-normal);
+    cursor: pointer;
 
-    &.is-set {
-      color: var(--text-muted);
+    .svg-icon {
+      width: var(--icon-s);
+      height: var(--icon-s);
     }
 
-    .kanban-plugin__popup-meta-assignee-input {
-      width: 10em;
+    &:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    &:not(:disabled):hover {
+      background-color: var(--background-modifier-hover);
     }
   }
 }
 
-// Phones: let the tag and assignee fields use the full row instead of wrapping awkwardly.
+// Phones: let the tag field use the full row instead of wrapping awkwardly.
 .is-mobile .kanban-plugin__card-popup {
   .kanban-plugin__popup-meta {
     gap: var(--size-2-3) var(--size-4-1);
@@ -164,18 +203,9 @@
     flex: 1 1 100%;
   }
 
-  .kanban-plugin__popup-meta-assignee {
-    flex: 1 1 100%;
-
-    .kanban-plugin__popup-meta-assignee-input {
-      flex: 1 1 auto;
-      width: auto;
-      min-width: 0;
-    }
-  }
-
   // 16px stops iOS from zooming the page when an input is focused.
-  .kanban-plugin__popup-meta-input {
+  .kanban-plugin__popup-meta-input,
+  .kanban-plugin__popup-meta-native {
     font-size: 16px;
   }
 }

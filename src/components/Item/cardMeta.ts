@@ -1,8 +1,7 @@
 import { moment } from 'obsidian';
 
 /**
- * Pure helpers that read and edit the inline metadata tokens (date, time, tags,
- * assignee) in a card's title line.
+ * Pure helpers that read and edit the inline metadata tokens (date, time, tags) in a card's title line.
  *
  * Every function takes the title string and returns a new one; nothing here
  * touches the DOM, the plugin state or the clock. Only the FIRST line of the
@@ -32,7 +31,7 @@ export interface TimeOptions {
   format?: string | null;
 }
 
-export const ASSIGNEE_KEY = 'assignee';
+const ASSIGNEE_KEY = 'assignee';
 
 const DEFAULT_DATE_TRIGGER = '@';
 const DEFAULT_DATE_FORMAT = 'YYYY-MM-DD';
@@ -392,7 +391,8 @@ export function removeTag(title: string, input: string): string {
 }
 
 // ---------------------------------------------------------------------------
-// Assignee (inline field `[assignee:: Name]`)
+// Assignee (inline field `[assignee:: Name]`). Read-only legacy support: the popup
+// no longer edits it; the board export still reads and strips it.
 // ---------------------------------------------------------------------------
 
 const ASSIGNEE_SRC = `(^|\\s)\\[${ASSIGNEE_KEY}::(?:\\s*)((?:\\[\\[[^\\]]*\\]\\]|[^\\[\\]])*)\\]`;
@@ -400,15 +400,6 @@ const ASSIGNEE_SRC = `(^|\\s)\\[${ASSIGNEE_KEY}::(?:\\s*)((?:\\[\\[[^\\]]*\\]\\]
 function assigneeTokens(line: string) {
   // Do not protect inline fields here: the field is what we are looking for.
   return findTokens(line, ASSIGNEE_SRC, protectedRanges(line), 'i');
-}
-
-function cleanAssignee(name: string) {
-  let value = name.replace(/\s+/g, ' ').trim();
-  // Allow balanced [[wikilinks]]; any other bracket would break the field.
-  if (/[[\]]/.test(value.replace(/\[\[[^[\]]*\]\]/g, ''))) {
-    value = value.replace(/[[\]]/g, '').replace(/\s+/g, ' ').trim();
-  }
-  return value;
 }
 
 /** The assignee's name as written, or null when absent or empty. */
@@ -423,17 +414,6 @@ export function getAssignee(title: string): string | null {
   return null;
 }
 
-/** Write `[assignee:: Name]` on the first line. An empty name removes the field. */
-export function setAssignee(title: string, name: string): string {
-  const value = cleanAssignee(name);
-
-  return onFirstLine(title, (line) => {
-    const tokens = assigneeTokens(line);
-    if (!value) return removeTokens(line, tokens);
-    return upsertToken(line, tokens, `[${ASSIGNEE_KEY}:: ${value}]`);
-  });
-}
-
 export function clearAssignee(title: string): string {
-  return setAssignee(title, '');
+  return onFirstLine(title, (line) => removeTokens(line, assigneeTokens(line)));
 }

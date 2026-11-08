@@ -1,5 +1,5 @@
 import { moment } from 'obsidian';
-import { useContext, useEffect, useState } from 'preact/hooks';
+import { useContext, useState } from 'preact/hooks';
 import { buildLinkToDailyNote } from 'src/helpers';
 import { t } from 'src/lang/helpers';
 
@@ -13,48 +13,53 @@ import {
   addTag,
   clearDate,
   clearTime,
-  getAssignee,
   getDate,
   getTags,
   getTime,
   normalizeTag,
   removeTag,
-  setAssignee,
   setDate,
   setTime,
 } from './cardMeta';
-import { constructDatePicker, constructTimePicker } from './helpers';
 import { useDraft } from './useDraft';
 
-function anchorOf(el: HTMLElement) {
-  const rect = el.getBoundingClientRect();
-  return {
-    win: (el.ownerDocument.defaultView || window) as Window,
-    coordinates: { x: rect.left, y: rect.bottom + 4 },
-  };
-}
+/** What `<input type="date">` and `<input type="time">` read and write. */
+const NATIVE_DATE = 'YYYY-MM-DD';
+const NATIVE_TIME = 'HH:mm';
 
-interface ChipProps {
+interface NativeFieldProps {
   icon: string;
+  type: 'date' | 'time';
+  /** Value in the native input's format, or '' when unset. */
+  value: string;
   label: string;
-  value?: string;
   clearLabel: string;
-  onOpen: (target: HTMLElement) => void;
+  onPick: (value: string) => void;
   onClear: () => void;
 }
 
-/** A value chip (or a subdued "Add ..." button when empty) with a small clear button. */
-function PickerChip({ icon, label, value, clearLabel, onOpen, onClear }: ChipProps) {
+/**
+ * A native date / time input with a clear button. Native inputs work inside an
+ * Obsidian modal (no floating picker to position or stack above it) and on mobile.
+ */
+function NativeField({ icon, type, value, label, clearLabel, onPick, onClear }: NativeFieldProps) {
   return (
     <span className={`${c('popup-meta-chip')} ${value ? 'is-set' : 'is-empty'}`}>
-      <button
-        type="button"
-        className={c('popup-meta-chip-main')}
-        onClick={(e) => onOpen(e.currentTarget as HTMLElement)}
-      >
+      <label className={c('popup-meta-chip-main')}>
         <Icon name={icon} />
-        <span className={c('popup-meta-chip-label')}>{value || label}</span>
-      </button>
+        <input
+          type={type}
+          className={c('popup-meta-native')}
+          value={value}
+          aria-label={label}
+          title={label}
+          onChange={(e) => {
+            const next = (e.target as HTMLInputElement).value;
+            if (next) onPick(next);
+            else onClear();
+          }}
+        />
+      </label>
       {value && (
         <button
           type="button"
@@ -119,7 +124,8 @@ function TagsField({ draft, title }: { draft: CardDraft; title: string }) {
           setInvalid(false);
         }}
         onKeyDown={(e) => {
-          if (e.key === 'Enter') {
+          if (e.isComposing) return;
+          if (e.key === 'Enter' && !e.metaKey && !e.ctrlKey) {
             e.preventDefault();
             e.stopPropagation();
             commit();
@@ -129,45 +135,17 @@ function TagsField({ draft, title }: { draft: CardDraft; title: string }) {
             commit();
           }
         }}
-        onBlur={commit}
       />
+      <button
+        type="button"
+        className={c('popup-meta-tag-add')}
+        aria-label={t('Add tag')}
+        disabled={!text.trim()}
+        onClick={commit}
+      >
+        <Icon name="lucide-plus" />
+      </button>
     </span>
-  );
-}
-
-function AssigneeField({ draft, title }: { draft: CardDraft; title: string }) {
-  const current = getAssignee(title) ?? '';
-  const [text, setText] = useState(current);
-
-  // Follow outside changes (e.g. the title line was edited by hand) without
-  // fighting the user's own typing, which round-trips through trimming.
-  useEffect(() => {
-    if (current !== text.trim()) setText(current);
-  }, [current]);
-
-  return (
-    <label className={`${c('popup-meta-assignee')} ${current ? 'is-set' : 'is-empty'}`}>
-      <Icon name="lucide-user" />
-      <input
-        type="text"
-        className={`${c('popup-meta-input')} ${c('popup-meta-assignee-input')}`}
-        value={text}
-        placeholder={t('Add assignee')}
-        aria-label={t('Add assignee')}
-        onInput={(e) => {
-          const next = (e.target as HTMLInputElement).value;
-          setText(next);
-          draft.setTitle(setAssignee(draft.title, next));
-        }}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            e.stopPropagation();
-            (e.target as HTMLInputElement).blur();
-          }
-        }}
-      />
-    </label>
   );
 }
 
@@ -175,6 +153,7 @@ export function MetaFields({ draft }: { draft: CardDraft }) {
   const { title } = useDraft(draft);
   const { stateManager } = useContext(KanbanContext);
 
+  // Same settings the board's own date picker uses, so the stored tokens are identical.
   const dateOpts: DateOptions = {
     trigger: stateManager.getSetting('date-trigger'),
     format: stateManager.getSetting('date-format'),
@@ -188,50 +167,42 @@ export function MetaFields({ draft }: { draft: CardDraft }) {
 
   const date = getDate(title, dateOpts);
   const time = getTime(title, timeOpts);
-  const displayFormat = stateManager.getSetting('date-display-format');
+  const parsedTime = time ? moment(time, timeOpts.format || undefined) : null;
 
   return (
     <div className={c('popup-meta')}>
-      <PickerChip
+      <NativeField
         icon="lucide-calendar"
+        type="date"
+        value={date ? moment(date).format(NATIVE_DATE) : ''}
         label={t('Add date')}
-        value={date ? moment(date).format(displayFormat || undefined) : undefined}
         clearLabel={t('Remove date')}
-        onOpen={(target) => {
-          const { win, coordinates } = anchorOf(target);
-          constructDatePicker(
-            win,
-            stateManager,
-            coordinates,
-            (dates) => {
-              if (dates[0]) draft.setTitle(setDate(draft.title, dates[0], dateOpts));
-            },
-            date || undefined
-          );
+        onPick={(value) => {
+          const picked = moment(value, NATIVE_DATE, true);
+          // While the year is still being typed the input reports years like 0002.
+          if (!picked.isValid() || picked.year() < 1000) return;
+          draft.setTitle(setDate(draft.title, picked.toDate(), dateOpts));
         }}
         onClear={() => draft.setTitle(clearDate(draft.title, dateOpts))}
       />
 
-      <PickerChip
+      <NativeField
         icon="lucide-clock"
+        type="time"
+        value={parsedTime && parsedTime.isValid() ? parsedTime.format(NATIVE_TIME) : ''}
         label={t('Add time')}
-        value={time || undefined}
         clearLabel={t('Remove time')}
-        onOpen={(target) => {
-          const { win, coordinates } = anchorOf(target);
-          constructTimePicker(
-            win,
-            stateManager,
-            coordinates,
-            (opt) => draft.setTitle(setTime(draft.title, opt, timeOpts)),
-            time ? moment(time, timeOpts.format || undefined) : undefined
+        onPick={(value) => {
+          const picked = moment(value, NATIVE_TIME);
+          if (!picked.isValid()) return;
+          draft.setTitle(
+            setTime(draft.title, picked.format(timeOpts.format || NATIVE_TIME), timeOpts)
           );
         }}
         onClear={() => draft.setTitle(clearTime(draft.title, timeOpts))}
       />
 
       <TagsField draft={draft} title={title} />
-      <AssigneeField draft={draft} title={title} />
     </div>
   );
 }

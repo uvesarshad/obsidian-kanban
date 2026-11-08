@@ -11,7 +11,6 @@ import {
   getTime,
   normalizeTag,
   removeTag,
-  setAssignee,
   setDate,
   setTime,
 } from '../src/components/Item/cardMeta';
@@ -252,63 +251,24 @@ describe('tags', () => {
   });
 });
 
-describe('assignee', () => {
-  it('reads nothing when absent', () => {
+describe('assignee (legacy, read and clear only)', () => {
+  it('reads nothing when absent or empty', () => {
     expect(getAssignee('Fix')).toBeNull();
     expect(getAssignee('Fix [assignee:: ]')).toBeNull();
   });
 
-  it('sets, reads, replaces and clears', () => {
-    let title = setAssignee('Fix', 'Ada');
-    expect(title).toBe('Fix [assignee:: Ada]');
-    expect(getAssignee(title)).toBe('Ada');
-    title = setAssignee(title, 'Grace Hopper');
-    expect(title).toBe('Fix [assignee:: Grace Hopper]');
-    expect(getAssignee(title)).toBe('Grace Hopper');
-    expect(setAssignee(title, '')).toBe('Fix');
-    expect(clearAssignee(title)).toBe('Fix');
-  });
-
-  it('replaces in place and keeps surrounding metadata', () => {
-    expect(setAssignee('A [assignee:: Ada] #x @{2026-11-08}', 'Bob')).toBe(
-      'A [assignee:: Bob] #x @{2026-11-08}'
-    );
-    expect(setAssignee('A [assignee:: Ada] #x', '  ')).toBe('A #x');
-  });
-
-  it('is idempotent and a no-op when clearing an absent field', () => {
-    const once = setAssignee('Fix', 'Ada');
-    expect(setAssignee(once, 'Ada')).toBe(once);
-    expect(setAssignee('Fix', '')).toBe('Fix');
-    expect(setAssignee('Fix ', '')).toBe('Fix ');
-  });
-
-  it('trims and collapses whitespace in the name', () => {
-    expect(setAssignee('Fix', '  Ada   Lovelace ')).toBe('Fix [assignee:: Ada Lovelace]');
+  it('reads and clears the field, keeping the rest', () => {
     expect(getAssignee('Fix [assignee::   Ada ]')).toBe('Ada');
-  });
-
-  it('keeps wikilink names but strips stray brackets', () => {
-    expect(setAssignee('Fix', '[[Ada]]')).toBe('Fix [assignee:: [[Ada]]]');
     expect(getAssignee('Fix [assignee:: [[Ada]]]')).toBe('[[Ada]]');
-    expect(setAssignee('Fix', 'A]b[c')).toBe('Fix [assignee:: Abc]');
+    expect(clearAssignee('A [assignee:: Ada] #x')).toBe('A #x');
+    expect(clearAssignee('A [assignee:: X] B [assignee:: Y]')).toBe('A B');
+    expect(clearAssignee('Fix')).toBe('Fix');
   });
 
-  it('removes duplicate fields and ignores code spans', () => {
-    expect(setAssignee('A [assignee:: X] B [assignee:: Y]', 'Z')).toBe('A [assignee:: Z] B');
+  it('ignores code spans and later lines', () => {
     expect(getAssignee('`[assignee:: X]`')).toBeNull();
-    expect(setAssignee('`[assignee:: X]`', 'Z')).toBe('`[assignee:: X]` [assignee:: Z]');
-  });
-
-  it('leaves other inline fields alone', () => {
-    expect(setAssignee('A [owner:: Ada]', 'Bob')).toBe('A [owner:: Ada] [assignee:: Bob]');
-    expect(getAssignee('A [owner:: Ada]')).toBeNull();
-  });
-
-  it('only touches the first line', () => {
     expect(getAssignee('Fix\n[assignee:: X]')).toBeNull();
-    expect(setAssignee('Fix\nbody', 'Ada')).toBe('Fix [assignee:: Ada]\nbody');
-    expect(setAssignee('Fix\n[assignee:: X]', '')).toBe('Fix\n[assignee:: X]');
+    expect(clearAssignee('Fix\n[assignee:: X]')).toBe('Fix\n[assignee:: X]');
   });
 
   it('keeps tags inside the assignee field from being read as tags', () => {
@@ -322,15 +282,13 @@ describe('combined title', () => {
     title = setDate(title, nov8, D);
     title = setTime(title, '09:00', T);
     title = addTag(title, 'release');
-    title = setAssignee(title, 'Ada');
-    expect(title).toBe('Ship release @{2026-11-08} @@{09:00} #release [assignee:: Ada]');
+    expect(title).toBe('Ship release @{2026-11-08} @@{09:00} #release');
 
     expect(ymd(getDate(title, D))).toBe('2026-11-08');
     expect(getTime(title, T)).toBe('09:00');
     expect(getTags(title)).toEqual(['release']);
-    expect(getAssignee(title)).toBe('Ada');
 
-    title = clearAssignee(removeTag(clearTime(clearDate(title, D), T), 'release'));
+    title = removeTag(clearTime(clearDate(title, D), T), 'release');
     expect(title).toBe('Ship release');
   });
 });

@@ -1,31 +1,27 @@
-import { CardParts, ChecklistEntry, serializeCardParts } from './cardParts';
+import { CardBody, serializeCardBody } from './cardBody';
 
 type Listener = () => void;
 
 /**
  * Single source of truth for the card popup's current values.
  *
- * UI pieces (some of which, like the CodeMirror notes editor, keep the first
+ * UI pieces (some of which, like the CodeMirror editors, keep the first
  * callback they were given) must read and write through this object rather
  * than through captured values, so one field's edit can never overwrite
  * another's. Framework-free on purpose.
  */
 export class CardDraft {
-  private current: CardParts;
+  private current: CardBody;
   private readonly original: string;
   private listeners = new Set<Listener>();
 
-  constructor(initial: CardParts) {
-    this.current = {
-      title: initial.title,
-      notes: initial.notes,
-      checklist: initial.checklist.map((e) => ({ ...e })),
-    };
+  constructor(initial: CardBody) {
+    this.current = { title: initial.title, notes: initial.notes };
     // Compare against the normalised form so an untouched card is never dirty.
-    this.original = serializeCardParts(this.current);
+    this.original = serializeCardBody(this.current);
   }
 
-  get parts(): CardParts {
+  get parts(): CardBody {
     return this.current;
   }
 
@@ -37,28 +33,18 @@ export class CardDraft {
     return this.current.notes;
   }
 
-  get checklist() {
-    return this.current.checklist;
-  }
-
   setTitle(title: string) {
+    if (title === this.current.title) return;
     this.set({ ...this.current, title });
   }
 
   setNotes(notes: string) {
+    if (notes === this.current.notes) return;
     this.set({ ...this.current, notes });
   }
 
-  setChecklist(checklist: ChecklistEntry[]) {
-    this.set({ ...this.current, checklist });
-  }
-
-  updateChecklist(fn: (list: ChecklistEntry[]) => ChecklistEntry[]) {
-    this.setChecklist(fn(this.current.checklist));
-  }
-
   serialize(): string {
-    return serializeCardParts(this.current);
+    return serializeCardBody(this.current);
   }
 
   isDirty(): boolean {
@@ -72,7 +58,7 @@ export class CardDraft {
     };
   }
 
-  private set(next: CardParts) {
+  private set(next: CardBody) {
     this.current = next;
     // Copy so a listener unsubscribing mid-notify is safe.
     Array.from(this.listeners).forEach((l) => l());
