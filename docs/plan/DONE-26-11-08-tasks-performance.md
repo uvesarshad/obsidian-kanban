@@ -1,5 +1,5 @@
 > Source audit: [26-11-08-audit-performance](./26-11-08-audit-performance.md)
-> Updated: 26-11-08 · 36/39 done
+> Updated: 26-11-08 · 39/39 done
 
 ## Findings
 
@@ -12,12 +12,12 @@
 - [x] **(A7, P1)** Make popup save safe if the board changed while it was open: look the card up by id at close time, build the update from the current card, and show a notice instead of saving blindly if the card is gone.
 - [x] **(A8, P2)** Stop rendering every card's markdown before the board appears: pre-render only the first ~30 cards per lane and render the rest lazily.
 - [x] **(A9, P2)** Stop every card wrapper re-rendering on every board change: return one stable search context when the query is empty and pass match info down as a prop.
-- [ ] **(A10, P2)** Match cards by block id or text hash before the position-based diff, so inserting one card at the top doesn't re-render every card below it.
+- [x] **(A10, P2)** Match cards by block id or text hash before the position-based diff, so inserting one card at the top doesn't re-render every card below it.
 - [x] **(A11, P2)** Clear the "active editor" references when an editor unmounts on desktop, not only on mobile.
 - [x] **(A12, P2)** Fix subscription bookkeeping: remove the exact receiver function that was added, and use sets instead of arrays for setting subscribers.
 - [x] **(A13, P2)** Stop the table re-rendering every row on each mouse move while resizing a column (resize on end, or CSS-variable column widths with a memoized body).
 - [x] **(A14, P2)** Resolve the click vs double-click clash: add the click-opens-popup / double-click-edits setting, open only on a single click after a short delay that a double-click cancels, and use the correct window's selection check for popout windows.
-- [ ] **(A15, P2)** Trim the bundle (~220 KB): read Dataview's API at runtime instead of bundling it, use Obsidian's own `moment`, import only the 21 mapped date-picker locales, optionally lazy-load the settings picker and recurrence library, raise the build target, and add a size report to the production build.
+- [x] **(A15, P2)** Trim the bundle (~220 KB): read Dataview's API at runtime instead of bundling it, use Obsidian's own `moment`, import only the 21 mapped date-picker locales, optionally lazy-load the settings picker and recurrence library, raise the build target, and add a size report to the production build. Done 26-11-08: main.js 1,129,564 → 911,163 bytes. The recurrence library stays bundled because it is called synchronously during parsing; the settings picker now loads on first use.
 
 ## Suggested enhancements
 
@@ -43,7 +43,7 @@
 
 ### Dependency and tooling upgrades
 
-- [ ] Apply the bundle trims from A15 (Dataview API at runtime, Obsidian's `moment`, only needed date-picker locales, lazy-load settings picker and recurrence library).
+- [x] Apply the bundle trims from A15 (Dataview API at runtime, Obsidian's `moment`, only needed date-picker locales, lazy-load settings picker and recurrence library).
 - [x] Fix the locale bug: Ukrainian is imported from the Turkish file, so Ukrainian users get Turkish.
 - [x] Remove unused dependencies (`fast-json-patch`, `immutable-json-patch`, `mdast-util-to-markdown`).
 - [x] Upgrade `mdast-util-from-markdown` 1.3 → 2.x (with micromark 4) after benchmarking against A3. Evaluated, not adopted: splitting the parse by lane and every 16 cards (A3) already removed the slowdown (1,293 ms → 240 ms for a 2,000-card board with notes), so there is no performance case for the ESM-only upgrade that would force porting every markdown extension.

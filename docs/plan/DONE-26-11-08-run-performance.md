@@ -1,6 +1,6 @@
 # Run manifest: performance task list
 
-> Task list: [26-11-08-tasks-performance](./26-11-08-tasks-performance.md)
+> Task list: [DONE-26-11-08-tasks-performance](./DONE-26-11-08-tasks-performance.md)
 > Branch: `perf-tasks` (local only; never pushed; never committed to `main`)
 
 Verification (Main runs these on the integrated tree after every wave): `yarn -s typecheck`, `yarn -s lint`, `yarn -s test`, `yarn -s build`.
@@ -42,5 +42,23 @@ Hotspots (only Main edits): `package.json`, `yarn.lock`, `tsconfig.json`, `esbui
 - adds keys: `card-click-action` ('popup'|'inline', default 'popup', UI dropdown), `track-last-moved` (boolean, default false, UI toggle), `compact-lanes` (string[], board-level, no global UI), `lane-card-templates` (Record<string,string>, board-level, no global UI). All persisted in the board's settings block.
 - acceptance: typecheck/lint/test/build green; a test proves the keys survive a settings write/read round-trip.
 
-## Later waves
-Detailed when they start. Statuses are tracked here as they run.
+## Final state (all tasks done, integrated tree verified)
+
+Full verification on the integrated branch after the last merge: typecheck clean, lint 0 errors / 95 warnings (same as baseline), 363 tests in 26 files passing, production build OK (main.js 911,163 bytes).
+
+Waves actually run (agents were started as soon as their files were free, rather than strictly wave by wave):
+
+- Contracts: popup module split with a draft model (C1), new settings keys (C2).
+- Performance: A1/A11 + A5 (editor and renderer leaks), A4 + A9 (drag handlers, re-renders), A2 + A12 (board re-reads, subscriptions), A3 (chunked parser with cache), A8 (lazy pre-render), A10 (match cards by identity), A13 (table resize), A15 (bundle).
+- Popup: checklist reorder/shortcuts, notes preview, date/tags/assignee fields, navigation and safe saving (A7), click setting (A14), card face + badges (A6).
+- Lanes and commands: WIP warning, compact lanes, card templates, last-moved stamp, export command.
+- Tooling: unused deps removed, esbuild/tanstack/preact upgrades, eslint 9 + typescript-eslint 8 + hooks rules, obsidian typings 1.14, @types/node 20.
+- Translation: 22 locales (machine translated).
+
+Decisions and deviations:
+- Agent worktrees started from `main` instead of the job branch for some agents; each agent fast-forwarded or merged `perf-tasks` itself. Merges were done in completion order, not wave order.
+- `mdast-util-from-markdown` 2.x: evaluated, not adopted (the chunked parser already removed the slowdown).
+- Recurrence library stays bundled (called synchronously during parse).
+- Hotspot edits applied by Main: en.ts keys, lane `laneTitle` prop, style imports, table-view move stamping, prerender face text, late-render colour/search marks, preact bump, Czech `cs` language code.
+
+Known follow-ups (not in the task list): stale search text after an external edit (`titleSearchRaw` skipped by the diff); real rules-of-hooks violations hidden by lint downgrades in a few files (DragManager, Kanban, ItemContent, DragDropApp); nothing was run inside a real Obsidian.
