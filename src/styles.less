@@ -701,6 +701,12 @@ button.kanban-plugin__new-item-button {
   }
 }
 
+// Obsidian's mobile theme makes --input-radius pill-shaped; keep cards at the
+// desktop radius.
+.is-mobile .kanban-plugin__item {
+  border-radius: 5px;
+}
+
 .kanban-plugin__item-content-wrapper {
   background: var(--background-primary);
 }
@@ -1785,4 +1791,113 @@ body:not(.native-scrollbars) .kanban-plugin__scroll-container::-webkit-scrollbar
   .kanban-plugin__date:hover {
     background-color: var(--date-background-color, rgba(var(--mono-rgb-100), 0.05));
   }
+}
+
+/* Card popup */
+.kanban-plugin__card-modal {
+  width: min(640px, 92vw);
+  max-height: 85vh;
+}
+
+.kanban-plugin__card-popup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-2);
+
+  .kanban-plugin__card-popup-title {
+    width: 100%;
+    font-size: var(--font-ui-large);
+    font-weight: var(--font-semibold);
+    padding: var(--size-4-2);
+  }
+
+  .kanban-plugin__card-popup-section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: var(--size-4-2);
+    font-size: var(--font-ui-smaller);
+    font-weight: var(--font-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+  }
+
+  .kanban-plugin__card-popup-notes {
+    min-height: 120px;
+    max-height: 40vh;
+    overflow-y: auto;
+    padding: var(--size-4-2) var(--size-4-3);
+    border: 1px solid var(--background-modifier-border);
+    border-radius: var(--radius-s);
+    background: var(--background-primary);
+
+    &:focus-within {
+      border-color: var(--background-modifier-border-focus);
+    }
+  }
+
+  .kanban-plugin__card-popup-progress-bar {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--background-modifier-border);
+    overflow: hidden;
+
+    &::after {
+      content: '';
+      display: block;
+      height: 100%;
+      width: var(--progress, 0%);
+      background: var(--interactive-accent);
+      transition: width 150ms ease;
+    }
+  }
+
+  .kanban-plugin__card-popup-checklist {
+    display: flex;
+    flex-direction: column;
+    gap: var(--size-2-2);
+  }
+
+  .kanban-plugin__card-popup-check-row {
+    display: flex;
+    align-items: center;
+    gap: var(--size-4-2);
+
+    input[type='text'] {
+      flex: 1;
+      background: transparent;
+      border-color: transparent;
+
+      &:hover,
+      &:focus {
+        border-color: var(--background-modifier-border);
+      }
+
+      &.is-done {
+        text-decoration: line-through;
+        color: var(--text-faint);
+      }
+    }
+  }
+
+  .kanban-plugin__card-popup-add {
+    align-self: flex-start;
+    display: flex;
+    align-items: center;
+    gap: var(--size-2-2);
+    box-shadow: none;
+    background: transparent;
+    color: var(--text-muted);
+  }
+
+  .kanban-plugin__card-popup-footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: var(--size-4-2);
+  }
+}
+
+.kanban-plugin__item-content-wrapper {
+  cursor: pointer;
 }

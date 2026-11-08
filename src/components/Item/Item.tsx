@@ -17,6 +17,7 @@ import { frontmatterKey } from 'src/parsers/common';
 import { KanbanContext, SearchContext } from '../context';
 import { c } from '../helpers';
 import { EditState, EditingState, Item, isEditing } from '../types';
+import { CardModal } from './CardModal';
 import { ItemCheckbox } from './ItemCheckbox';
 import { ItemContent } from './ItemContent';
 import { useItemMenu } from './ItemMenu';
@@ -46,7 +47,9 @@ const ItemInner = memo(function ItemInner({
   searchQuery,
   isStatic,
 }: ItemInnerProps) {
-  const { stateManager, boardModifiers } = useContext(KanbanContext);
+  const kanbanContext = useContext(KanbanContext);
+  const { stateManager, boardModifiers } = kanbanContext;
+  const pointerStart = useRef<{ x: number; y: number } | null>(null);
   const [editState, setEditState] = useState<EditState>(EditingState.cancel);
 
   const dndManager = useContext(DndManagerContext);
@@ -70,12 +73,17 @@ const ItemInner = memo(function ItemInner({
 
   const path = useNestedEntityPath();
 
+  const openCard = useCallback(() => {
+    new CardModal(stateManager.app, kanbanContext, item, path).open();
+  }, [stateManager, kanbanContext, item, path]);
+
   const showItemMenu = useItemMenu({
     boardModifiers,
     item,
     setEditState: setEditState,
     stateManager,
     path,
+    openCard,
   });
 
   const onContextMenu: JSX.MouseEventHandler<HTMLDivElement> = useCallback(
@@ -97,6 +105,36 @@ const ItemInner = memo(function ItemInner({
     [setEditState]
   );
 
+  const onPointerDown: JSX.PointerEventHandler<HTMLDivElement> = useCallback((e) => {
+    pointerStart.current = { x: e.clientX, y: e.clientY };
+  }, []);
+
+  const onClick: JSX.MouseEventHandler<HTMLDivElement> = useCallback(
+    (e) => {
+      if (isStatic || isEditing(editState)) return;
+
+      // Let links, tags, dates, checkboxes and buttons do their own thing.
+      const target = e.target as HTMLElement;
+      if (
+        target.closest?.(
+          `a, button, input, .task-list-item-checkbox, .${c('item-metadata-date')}, .${c(
+            'item-metadata-time'
+          )}, .${c('item-postfix-button-wrapper')}`
+        )
+      ) {
+        return;
+      }
+
+      // A drag or a text selection is not a click on the card.
+      const start = pointerStart.current;
+      if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 5) return;
+      if (window.getSelection()?.toString()) return;
+
+      openCard();
+    },
+    [isStatic, editState, openCard]
+  );
+
   const ignoreAttr = useMemo(() => {
     if (isEditing(editState)) {
       return {
@@ -111,6 +149,8 @@ const ItemInner = memo(function ItemInner({
     <div
       // eslint-disable-next-line react/no-unknown-property
       onDblClick={onDoubleClick}
+      onPointerDown={onPointerDown}
+      onClick={onClick}
       onContextMenu={onContextMenu}
       className={c('item-content-wrapper')}
       {...ignoreAttr}
