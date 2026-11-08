@@ -326,6 +326,12 @@ export const MarkdownRenderer = memo(function MarkdownPreviewRenderer({
     return () => {
       renderer.current?.renderCapability.resolve();
       entityManager?.emitter.off('visibility-change', onVisibilityChange);
+
+      // Renderers without an entity id are not cached, so nothing else would
+      // ever release them (e.g. the card popup's notes preview).
+      if (!entityId && renderer.current) {
+        view.removeChild(renderer.current);
+      }
     };
   }, [view, entityId, entityManager]);
 
