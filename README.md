@@ -13,6 +13,10 @@ Create markdown-backed Kanban boards in [Obsidian](https://obsidian.md/)
 
 ![Screen Shot 2021-09-16 at 1.10.38 PM.png](https://github.com/mgmeyers/obsidian-kanban/blob/main/docs/Assets/Screen%20Shot%202021-09-16%20at%201.10.38%20PM.png)
 
+## Fork features
+
+This fork adds a card popup (title, notes, checklist, date/tags/assignee), lane card limits and templates, compact lanes, a last-moved stamp, a card export command and several performance improvements. See [Fork features](docs/Fork%20features.md).
+
 ## Documentation
 
 Find the plugin documentation here: [Obsidian Kanban Plugin Documentation](https://publish.obsidian.md/kanban/)
