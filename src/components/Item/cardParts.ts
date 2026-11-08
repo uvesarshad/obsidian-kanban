@@ -29,7 +29,7 @@ const trimNotes = (s: string) => s.replace(/^(\s*\n)+/, '').trimEnd();
 const checklistRe = /^[-+*]\s+\[(.)\]\s?(.*)$/;
 
 export function parseCardParts(titleRaw: string): CardParts {
-  const lines = titleRaw.split('\n');
+  const lines = titleRaw.split(/\r?\n/);
   const title = lines[0] ?? '';
   const noteLines: string[] = [];
   const checklist: ChecklistEntry[] = [];

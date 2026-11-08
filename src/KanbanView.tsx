@@ -22,6 +22,7 @@ import { gotoNextDailyNote, gotoPrevDailyNote, hasFrontmatterKeyRaw } from './he
 import { bindMarkdownEvents } from './helpers/renderMarkdown';
 import { DEFAULT_PRERENDER_BUDGET, selectPrerenderItems } from './helpers/prerenderBudget';
 import { PromiseQueue, scheduleIdle } from './helpers/util';
+import { getCardMarkdown } from './components/Item/cardFace';
 import { t } from './lang/helpers';
 import KanbanPlugin from './main';
 import { frontmatterKey } from './parsers/common';
@@ -115,6 +116,12 @@ export class KanbanView extends TextFileView implements HoverParent {
       this.viewSettings['list-collapse'] ?? board.data.settings?.['list-collapse'] ?? [];
     const { eager, lazy } = selectPrerenderItems(board, DEFAULT_PRERENDER_BUDGET, collapsed);
 
+    // Render the same text the card will show, so the cached renderer is not
+    // thrown away and re-rendered when the card mounts (summary vs full).
+    const faceMode = this.plugin.stateManagers.get(this.file)?.getSetting('card-face-mode');
+    const cardMarkdown = (item: Item) =>
+      getCardMarkdown(item.data.title, item.data.titleRaw, faceMode);
+
     eager.forEach((item) => {
       const cached = this.previewCache.get(item.id);
       if (cached && !(cached instanceof LazyMarkdownRenderer)) return;
@@ -124,7 +131,7 @@ export class KanbanView extends TextFileView implements HoverParent {
         if (cached instanceof LazyMarkdownRenderer) {
           cached.activate();
         } else {
-          preview = this.addChild(new BasicMarkdownRenderer(this, item.data.title));
+          preview = this.addChild(new BasicMarkdownRenderer(this, cardMarkdown(item)));
           this.previewCache.set(item.id, preview);
         }
         await preview.renderCapability.promise;
@@ -135,7 +142,7 @@ export class KanbanView extends TextFileView implements HoverParent {
     lazy.forEach((item) => {
       let preview = this.previewCache.get(item.id);
       if (!preview) {
-        preview = this.addChild(new LazyMarkdownRenderer(this, item.data.title));
+        preview = this.addChild(new LazyMarkdownRenderer(this, cardMarkdown(item)));
         this.previewCache.set(item.id, preview);
       }
       if (preview instanceof LazyMarkdownRenderer && !preview.activated) deferred.push(preview);
