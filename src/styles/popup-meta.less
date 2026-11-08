@@ -1,1 +1,181 @@
-/* popup-meta — owned by the task that builds this feature */
+/* popup-meta — one wrapping row of date / time / tags / assignee fields under the
+   popup title. Uses Obsidian CSS variables only, so it follows light/dark themes. */
+
+.kanban-plugin__card-popup {
+  .kanban-plugin__popup-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--size-4-1) var(--size-4-2);
+    font-size: var(--font-ui-small);
+  }
+
+  .kanban-plugin__popup-meta-tags {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--size-4-1);
+  }
+
+  // Chip: a value (or "Add ..." affordance) plus an optional clear button.
+  .kanban-plugin__popup-meta-chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--input-height, 30px);
+    border-radius: var(--radius-m);
+    border: 1px solid var(--background-modifier-border);
+    background-color: var(--background-secondary);
+    color: var(--text-normal);
+    overflow: hidden;
+
+    &.is-empty {
+      border-style: dashed;
+      background-color: transparent;
+      color: var(--text-faint);
+
+      &:hover,
+      &:focus-within {
+        color: var(--text-muted);
+        border-color: var(--background-modifier-border-hover);
+      }
+    }
+
+    &.is-tag {
+      color: var(--tag-color, var(--text-accent));
+      background-color: var(--tag-background, var(--background-secondary));
+      border-color: var(--tag-border-color, var(--background-modifier-border));
+    }
+  }
+
+  .kanban-plugin__popup-meta-chip-main,
+  .kanban-plugin__popup-meta-chip-clear {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--size-2-2);
+    margin: 0;
+    padding: 0 var(--size-4-2);
+    height: auto;
+    min-height: inherit;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: inherit;
+    font-size: inherit;
+    cursor: pointer;
+  }
+
+  span.kanban-plugin__popup-meta-chip-main {
+    cursor: default;
+  }
+
+  .kanban-plugin__popup-meta-chip-main:hover,
+  .kanban-plugin__popup-meta-chip-clear:hover {
+    background-color: var(--background-modifier-hover);
+    box-shadow: none;
+  }
+
+  // The clear button hugs the value; keep the tap target comfortable.
+  .kanban-plugin__popup-meta-chip-clear {
+    padding: 0 var(--size-4-1);
+    color: var(--text-muted);
+
+    &:hover {
+      color: var(--text-error);
+    }
+  }
+
+  .kanban-plugin__popup-meta-chip .kanban-plugin__icon,
+  .kanban-plugin__popup-meta-assignee .kanban-plugin__icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+
+    .svg-icon {
+      width: var(--icon-s);
+      height: var(--icon-s);
+    }
+  }
+
+  .kanban-plugin__popup-meta-chip-label {
+    white-space: nowrap;
+  }
+
+  // Free-text inputs (tag, assignee): compact, borderless until focused.
+  .kanban-plugin__popup-meta-input {
+    height: auto;
+    min-height: var(--input-height, 30px);
+    padding: 0 var(--size-4-2);
+    font-size: inherit;
+    border: 1px dashed var(--background-modifier-border);
+    border-radius: var(--radius-m);
+    background: transparent;
+    box-shadow: none;
+    color: var(--text-normal);
+
+    &::placeholder {
+      color: var(--text-faint);
+    }
+
+    &:hover {
+      border-color: var(--background-modifier-border-hover);
+    }
+
+    &:focus,
+    &:focus-visible {
+      border-style: solid;
+      border-color: var(--interactive-accent);
+      background-color: var(--background-modifier-form-field);
+      box-shadow: 0 0 0 2px var(--background-modifier-border-focus);
+    }
+
+    &.is-invalid {
+      border-style: solid;
+      border-color: var(--text-error);
+    }
+  }
+
+  .kanban-plugin__popup-meta-tag-input {
+    width: 8em;
+  }
+
+  .kanban-plugin__popup-meta-assignee {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--size-2-2);
+    color: var(--text-faint);
+
+    &.is-set {
+      color: var(--text-muted);
+    }
+
+    .kanban-plugin__popup-meta-assignee-input {
+      width: 10em;
+    }
+  }
+}
+
+// Phones: let the tag and assignee fields use the full row instead of wrapping awkwardly.
+.is-mobile .kanban-plugin__card-popup {
+  .kanban-plugin__popup-meta {
+    gap: var(--size-2-3) var(--size-4-1);
+  }
+
+  .kanban-plugin__popup-meta-tags {
+    flex: 1 1 100%;
+  }
+
+  .kanban-plugin__popup-meta-assignee {
+    flex: 1 1 100%;
+
+    .kanban-plugin__popup-meta-assignee-input {
+      flex: 1 1 auto;
+      width: auto;
+      min-width: 0;
+    }
+  }
+
+  // 16px stops iOS from zooming the page when an input is focused.
+  .kanban-plugin__popup-meta-input {
+    font-size: 16px;
+  }
+}
