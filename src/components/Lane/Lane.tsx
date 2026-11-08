@@ -21,6 +21,8 @@ import { KanbanContext, SearchContext, SortContext } from '../context';
 import { c, generateInstanceId } from '../helpers';
 import { DataTypes, EditState, EditingState, Item, Lane } from '../types';
 import { LaneHeader } from './LaneHeader';
+import { isCompact } from './compact';
+import { getWipState } from './wip';
 
 const laneAccepts = [DataTypes.Item];
 
@@ -50,6 +52,9 @@ function DraggableLaneRaw({
   const laneWidth = stateManager.useSetting('lane-width');
   const fullWidth = boardView === 'list' && stateManager.useSetting('full-list-lane-width');
   const insertionMethod = stateManager.useSetting('new-card-insertion-method');
+  const compactLanes = stateManager.useSetting('compact-lanes');
+  const laneIsCompact = isCompact(compactLanes, lane.data.title);
+  const wipState = getWipState(lane.children.length, lane.data.maxItems);
   const laneStyles = useMemo(
     () =>
       !(isCollapsed && collapseDir === 'horizontal') && (fullWidth || laneWidth)
@@ -154,7 +159,16 @@ function DraggableLaneRaw({
         <div
           data-count={lane.children.length}
           ref={elementRef}
-          className={classcat([c('lane'), { 'will-prepend': shouldPrepend }])}
+          data-wip={wipState === 'none' ? undefined : wipState}
+          className={classcat([
+            c('lane'),
+            {
+              'will-prepend': shouldPrepend,
+              [c('lane-compact')]: laneIsCompact,
+              [c('lane-wip-full')]: wipState === 'full',
+              [c('lane-wip-over')]: wipState === 'over',
+            },
+          ])}
         >
           <CollapsedDropArea {...dropAreaProps}>
             <LaneHeader

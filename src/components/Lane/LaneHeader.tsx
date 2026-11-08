@@ -15,6 +15,8 @@ import { EditState, EditingState, Lane, isEditing } from '../types';
 import { ConfirmAction, useSettingsMenu } from './LaneMenu';
 import { LaneSettings } from './LaneSettings';
 import { LaneLimitCounter, LaneTitle } from './LaneTitle';
+import { renameCompactLane } from './compact';
+import { updateCompactLanes } from './compactSetting';
 
 interface LaneHeaderProps {
   lane: Lane;
@@ -91,7 +93,7 @@ export const LaneHeader = memo(function LaneHeader({
   const [editState, setEditState] = useState<EditState>(EditingState.cancel);
   const lanePath = useNestedEntityPath(laneIndex);
 
-  const { boardModifiers } = useContext(KanbanContext);
+  const { boardModifiers, stateManager } = useContext(KanbanContext);
   const { settingsMenu, confirmAction, setConfirmAction } = useSettingsMenu({
     setEditState,
     path: lanePath,
@@ -116,8 +118,13 @@ export const LaneHeader = memo(function LaneHeader({
           },
         })
       );
+
+      // The compact setting is keyed by lane title: carry it over on rename.
+      if (title !== lane.data.title) {
+        updateCompactLanes(stateManager, (list) => renameCompactLane(list, lane.data.title, title));
+      }
     },
-    [boardModifiers, lane, lanePath]
+    [boardModifiers, stateManager, lane, lanePath]
   );
 
   const onDoubleClick = useCallback(
