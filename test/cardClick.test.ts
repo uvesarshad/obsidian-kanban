@@ -2,9 +2,12 @@ import { describe, expect, it } from 'vitest';
 
 import {
   CardClickInput,
+  CardDblClickInput,
+  DOUBLE_CLICK_WINDOW_MS,
+  decideCardClick,
+  decideCardDblClick,
   getIgnoredClickSelector,
   normalizeCardClickAction,
-  shouldOpenCardFromClick,
 } from '../src/components/Item/cardClick';
 
 const cls = (n: string) => `kanban-plugin__${n}`;
@@ -55,18 +58,18 @@ describe('normalizeCardClickAction', () => {
   });
 });
 
-describe('shouldOpenCardFromClick', () => {
-  it('opens on a plain click in popup mode', () => {
-    expect(shouldOpenCardFromClick(input())).toBe(true);
+describe('decideCardClick', () => {
+  it('edits the name on a plain click in popup mode', () => {
+    expect(decideCardClick(input())).toBe('edit');
   });
 
   it('treats unset mode as popup', () => {
-    expect(shouldOpenCardFromClick(input({ mode: null }))).toBe(true);
-    expect(shouldOpenCardFromClick(input({ mode: undefined }))).toBe(true);
+    expect(decideCardClick(input({ mode: null }))).toBe('edit');
+    expect(decideCardClick(input({ mode: undefined }))).toBe('edit');
   });
 
   it('does nothing in inline mode', () => {
-    expect(shouldOpenCardFromClick(input({ mode: 'inline' }))).toBe(false);
+    expect(decideCardClick(input({ mode: 'inline' }))).toBe('ignore');
   });
 
   it.each([
@@ -78,30 +81,82 @@ describe('shouldOpenCardFromClick', () => {
     ['menu button', ['item-postfix-button-wrapper']],
     ['button', ['button']],
   ])('ignores clicks on a %s', (_name, inside) => {
-    expect(shouldOpenCardFromClick(input({ closest: target(inside) }))).toBe(false);
+    expect(decideCardClick(input({ closest: target(inside) }))).toBe('ignore');
   });
 
   it('ignores clicks while editing', () => {
-    expect(shouldOpenCardFromClick(input({ isEditing: true }))).toBe(false);
+    expect(decideCardClick(input({ isEditing: true }))).toBe('ignore');
   });
 
   it('ignores clicks on static cards', () => {
-    expect(shouldOpenCardFromClick(input({ isStatic: true }))).toBe(false);
+    expect(decideCardClick(input({ isStatic: true }))).toBe('ignore');
   });
 
   it('ignores a drag over 5px but allows small jitter', () => {
-    expect(shouldOpenCardFromClick(input({ end: { x: 17, y: 10 } }))).toBe(false);
-    expect(shouldOpenCardFromClick(input({ end: { x: 13, y: 12 } }))).toBe(true);
-    expect(shouldOpenCardFromClick(input({ end: { x: 15, y: 10 } }))).toBe(true); // exactly 5
+    expect(decideCardClick(input({ end: { x: 17, y: 10 } }))).toBe('ignore');
+    expect(decideCardClick(input({ end: { x: 13, y: 12 } }))).toBe('edit');
+    expect(decideCardClick(input({ end: { x: 15, y: 10 } }))).toBe('edit'); // exactly 5
   });
 
-  it('opens when there was no pointerdown recorded', () => {
-    expect(shouldOpenCardFromClick(input({ start: null }))).toBe(true);
+  it('edits when there was no pointerdown recorded', () => {
+    expect(decideCardClick(input({ start: null }))).toBe('edit');
   });
 
   it('ignores clicks that finish a text selection', () => {
-    expect(shouldOpenCardFromClick(input({ selection: 'some text' }))).toBe(false);
-    expect(shouldOpenCardFromClick(input({ selection: null }))).toBe(true);
-    expect(shouldOpenCardFromClick(input({ selection: undefined }))).toBe(true);
+    expect(decideCardClick(input({ selection: 'some text' }))).toBe('ignore');
+    expect(decideCardClick(input({ selection: null }))).toBe('edit');
+    expect(decideCardClick(input({ selection: undefined }))).toBe('edit');
+  });
+});
+
+describe('decideCardDblClick', () => {
+  const dbl = (over: Partial<CardDblClickInput> = {}): CardDblClickInput => ({
+    mode: 'popup',
+    isStatic: false,
+    isEditing: false,
+    closest: target(),
+    ignoredSelector: selector,
+    msSinceClickEdit: null,
+    ...over,
+  });
+
+  it('opens the popup in popup mode (also for unset or unknown mode)', () => {
+    expect(decideCardDblClick(dbl())).toBe('popup');
+    expect(decideCardDblClick(dbl({ mode: null }))).toBe('popup');
+    expect(decideCardDblClick(dbl({ mode: 'bogus' }))).toBe('popup');
+  });
+
+  it('opens the popup over the edit the first click started', () => {
+    expect(decideCardDblClick(dbl({ isEditing: true, msSinceClickEdit: 120 }))).toBe('popup');
+    expect(
+      decideCardDblClick(dbl({ isEditing: true, msSinceClickEdit: DOUBLE_CLICK_WINDOW_MS }))
+    ).toBe('popup');
+  });
+
+  it('leaves a longer-running edit alone (double-click selects a word)', () => {
+    expect(
+      decideCardDblClick(dbl({ isEditing: true, msSinceClickEdit: DOUBLE_CLICK_WINDOW_MS + 1 }))
+    ).toBe('ignore');
+    expect(decideCardDblClick(dbl({ isEditing: true, msSinceClickEdit: null }))).toBe('ignore');
+  });
+
+  it('ignores double-clicks on links, tags, dates, checkboxes and buttons', () => {
+    for (const inside of [['a'], ['item-metadata-date'], ['task-list-item-checkbox'], ['button']]) {
+      expect(decideCardDblClick(dbl({ closest: target(inside) }))).toBe('ignore');
+    }
+  });
+
+  it('ignores static cards in every mode', () => {
+    expect(decideCardDblClick(dbl({ isStatic: true }))).toBe('ignore');
+    expect(decideCardDblClick(dbl({ isStatic: true, mode: 'inline' }))).toBe('ignore');
+  });
+
+  it('edits the whole card inline in inline mode', () => {
+    expect(decideCardDblClick(dbl({ mode: 'inline' }))).toBe('inline-edit');
+    expect(decideCardDblClick(dbl({ mode: 'inline', closest: target(['a']) }))).toBe('inline-edit');
+  });
+
+  it('does not restart an inline edit that is already running', () => {
+    expect(decideCardDblClick(dbl({ mode: 'inline', isEditing: true }))).toBe('ignore');
   });
 });

@@ -26,6 +26,7 @@ import { CardBadges } from './CardBadges';
 import { DateAndTime, RelativeDate } from './DateAndTime';
 import { InlineMetadata } from './InlineMetadata';
 import { getCardFace, normalizeCardFaceMode } from './cardFace';
+import { joinNameAndRest, splitNameAndRest } from './cardName';
 import {
   constructDatePicker,
   constructMenuDatePickerOnChange,
@@ -84,6 +85,11 @@ export interface ItemContentProps {
   showMetadata?: boolean;
   editState: EditState;
   isStatic: boolean;
+  /**
+   * Edit only the card's name (first line) and keep the rest of the card as is.
+   * Applies in summary face mode, where the rest is not shown on the board.
+   */
+  nameOnly?: boolean;
 }
 
 function checkCheckbox(stateManager: StateManager, title: string, checkboxIndex: number) {
@@ -189,6 +195,7 @@ export const ItemContent = memo(function ItemContent({
   searchQuery,
   showMetadata = true,
   isStatic,
+  nameOnly,
 }: ItemContentProps) {
   const { stateManager, filePath, boardModifiers } = useContext(KanbanContext);
   const getDateColor = useGetDateColorFn(stateManager);
@@ -204,6 +211,15 @@ export const ItemContent = memo(function ItemContent({
     [isSummary, title, titleRaw]
   );
   const markdownString = face ? face.faceTitle : title;
+
+  // Name-only editing needs the face to be a single line. When the first line
+  // opens a multi-line construct (a code fence, a table...) the face shows the
+  // whole card, so the whole card is edited, as in 'full' mode.
+  const editNameOnly = !!nameOnly && !!face && !/\r\n|\r|\n/.test(face.faceTitle);
+  const nameAndRest = useMemo(
+    () => (editNameOnly ? splitNameAndRest(titleRaw) : null),
+    [editNameOnly, titleRaw]
+  );
 
   // Search matches against the whole card, but summary mode hides the notes and
   // checklist. Flag the badges when the match is only in the hidden part.
@@ -230,12 +246,14 @@ export const ItemContent = memo(function ItemContent({
   const { onEditDate, onEditTime } = useDatePickers(item);
   const onEnter = useCallback(
     (cm: EditorView, mod: boolean, shift: boolean) => {
-      if (!allowNewLine(stateManager, mod, shift)) {
+      // A name is one line: Enter always finishes the edit, whatever the
+      // new-line setting says.
+      if (editNameOnly || !allowNewLine(stateManager, mod, shift)) {
         setEditState(EditingState.complete);
         return true;
       }
     },
-    [stateManager]
+    [stateManager, editNameOnly]
   );
 
   const onWrapperClick = useCallback(
@@ -286,10 +304,13 @@ export const ItemContent = memo(function ItemContent({
           onEnter={onEnter}
           onEscape={onEscape}
           onSubmit={onSubmit}
-          value={item.data.titleRaw}
+          value={nameAndRest ? nameAndRest.name : item.data.titleRaw}
           onChange={(update) => {
             if (update.docChanged) {
-              titleRef.current = update.state.doc.toString().trim();
+              const text = update.state.doc.toString();
+              titleRef.current = nameAndRest
+                ? joinNameAndRest(text, nameAndRest.rest)
+                : text.trim();
             }
           }}
         />

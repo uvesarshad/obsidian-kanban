@@ -14,15 +14,17 @@ const en = {
   'Copy mine to clipboard': 'Copy mine to clipboard',
   'This card changed while you were editing it.': 'This card changed while you were editing it.',
   'Choose which version to keep.': 'Choose which version to keep.',
-  'This card was removed while the popup was open. Your text was copied to the clipboard.': 'This card was removed while the popup was open. Your text was copied to the clipboard.',
+  'This card was removed while the popup was open. Your text was copied to the clipboard.':
+    'This card was removed while the popup was open. Your text was copied to the clipboard.',
   'Your text was copied to the clipboard.': 'Your text was copied to the clipboard.',
   'Could not copy to the clipboard. Your text:': 'Could not copy to the clipboard. Your text:',
   'Card template…': 'Card template…',
-  'Lines after the first title line: notes and `- [ ]` checklist items': 'Lines after the first title line: notes and `- [ ]` checklist items',
-  'Clear': 'Clear',
+  'Lines after the first title line: notes and `- [ ]` checklist items':
+    'Lines after the first title line: notes and `- [ ]` checklist items',
+  Clear: 'Clear',
   'Export cards to a note': 'Export cards to a note',
   'Overwrite the existing note?': 'Overwrite the existing note?',
-  'Overwrite': 'Overwrite',
+  Overwrite: 'Overwrite',
   'Cards exported': 'Cards exported',
   'Compact cards': 'Compact cards',
   'Expand cards': 'Expand cards',
@@ -83,10 +85,18 @@ const en = {
   'Shift + Enter': 'Shift + Enter',
   Enter: 'Enter',
   'Clicking a card': 'Clicking a card',
+  // The three old keys below are no longer used by the settings UI. They stay only
+  // because the other locale files are typed against this file and still carry them.
   'Controls what happens when you click a card. In "popup" mode, edit inline from the card menu; in the other mode, double-click a card to edit it inline.':
     'Controls what happens when you click a card. In "popup" mode, edit inline from the card menu; in the other mode, double-click a card to edit it inline.',
   'Open the card popup': 'Open the card popup',
   'Do nothing (double-click to edit inline)': 'Do nothing (double-click to edit inline)',
+  'Controls what happens when you click a card. The card menu always offers "Open card" and "Edit card".':
+    'Controls what happens when you click a card. The card menu always offers "Open card" and "Edit card".',
+  'Click to edit the name, double-click to open the popup':
+    'Click to edit the name, double-click to open the popup',
+  'Double-click to edit the whole card (original behaviour)':
+    'Double-click to edit the whole card (original behaviour)',
   'Card display': 'Card display',
   'Summary shows only the first line of each card with small badges for its checklist and notes. Full shows the whole card.':
     'Summary shows only the first line of each card with small badges for its checklist and notes. Full shows the whole card.',

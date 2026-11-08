@@ -284,12 +284,12 @@ export class SettingsManager {
       .setName(t('Clicking a card'))
       .setDesc(
         t(
-          'Controls what happens when you click a card. In "popup" mode, edit inline from the card menu; in the other mode, double-click a card to edit it inline.'
+          'Controls what happens when you click a card. The card menu always offers "Open card" and "Edit card".'
         )
       )
       .addDropdown((dropdown) => {
-        dropdown.addOption('popup', t('Open the card popup'));
-        dropdown.addOption('inline', t('Do nothing (double-click to edit inline)'));
+        dropdown.addOption('popup', t('Click to edit the name, double-click to open the popup'));
+        dropdown.addOption('inline', t('Double-click to edit the whole card (original behaviour)'));
 
         const [value, globalValue] = this.getSetting('card-click-action', local);
 
