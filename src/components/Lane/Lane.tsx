@@ -22,6 +22,7 @@ import { c, generateInstanceId } from '../helpers';
 import { DataTypes, EditState, EditingState, Item, Lane } from '../types';
 import { LaneHeader } from './LaneHeader';
 import { isCompact } from './compact';
+import { getLaneColor } from './laneColor';
 import { getWipState } from './wip';
 
 const laneAccepts = [DataTypes.Item];
@@ -54,6 +55,12 @@ function DraggableLaneRaw({
   const insertionMethod = stateManager.useSetting('new-card-insertion-method');
   const compactLanes = stateManager.useSetting('compact-lanes');
   const laneIsCompact = isCompact(compactLanes, lane.data.title);
+  const laneColors = stateManager.useSetting('lane-colors');
+  const laneColor = getLaneColor(laneColors, lane.data.title);
+  const laneColorStyle = useMemo(
+    () => (laneColor ? ({ '--kanban-lane-color': laneColor } as Record<string, string>) : undefined),
+    [laneColor]
+  );
   const wipState = getWipState(lane.children.length, lane.data.maxItems);
   const laneStyles = useMemo(
     () =>
@@ -160,11 +167,13 @@ function DraggableLaneRaw({
           data-count={lane.children.length}
           ref={elementRef}
           data-wip={wipState === 'none' ? undefined : wipState}
+          style={laneColorStyle}
           className={classcat([
             c('lane'),
             {
               'will-prepend': shouldPrepend,
               [c('lane-compact')]: laneIsCompact,
+              [c('lane-colored')]: !!laneColor,
               [c('lane-wip-full')]: wipState === 'full',
               [c('lane-wip-over')]: wipState === 'over',
             },

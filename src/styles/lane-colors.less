@@ -1,0 +1,61 @@
+/* lane-colors: per-list colour (board setting `lane-colors`) and the picker modal.
+   The colour only ever arrives as --kanban-lane-color on the lane element, set
+   from a validated hex colour or an Obsidian theme variable. Nothing here
+   changes box sizes, so colouring a list never shifts the layout. The WIP limit
+   accent (lane-extras.less) owns the lane's own top edge, so the colour lives on
+   the header tint and the cards instead. */
+
+.kanban-plugin__lane.kanban-plugin__lane-colored {
+  .kanban-plugin__lane-header-wrapper {
+    background-color: color-mix(in srgb, var(--kanban-lane-color) 14%, transparent);
+    box-shadow: inset 0 -3px 0 0 var(--kanban-lane-color);
+  }
+
+  /* Cards pick up a subtle accent: an inset bar, so card size is unchanged. */
+  .kanban-plugin__item {
+    box-shadow: inset 3px 0 0 0 var(--kanban-lane-color);
+  }
+}
+
+/* ---- Colour picker modal ---------------------------------------------- */
+
+.kanban-plugin__lane-color-swatches {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--size-4-2);
+  margin-bottom: var(--size-4-3);
+}
+
+button.kanban-plugin__lane-color-swatch {
+  height: var(--size-4-8);
+  padding: 0;
+  border-radius: var(--radius-m);
+  background-color: var(--swatch-color);
+  box-shadow: none;
+  border: 2px solid var(--background-modifier-border);
+
+  &.is-selected {
+    border-color: var(--text-normal);
+    outline: 2px solid var(--background-primary);
+    outline-offset: -4px;
+  }
+
+  &:focus-visible {
+    box-shadow: 0 0 0 2px var(--background-modifier-border-focus);
+  }
+}
+
+.kanban-plugin__lane-color-custom label {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2);
+  font-size: var(--font-ui-small);
+  color: var(--text-muted);
+}
+
+.kanban-plugin__lane-color-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--size-4-2);
+  margin-top: var(--size-4-3);
+}

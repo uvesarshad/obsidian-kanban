@@ -61,6 +61,10 @@ const boardSettings: KanbanSettings = {
     Backlog: '**Context**\n\n- [ ] first step\n\n```\ncode\n```',
     'Weird `title` %%': 'x',
   },
+  'lane-colors': {
+    Backlog: 'var(--color-blue)',
+    'Weird `title` %%': '#ff8800',
+  },
 };
 
 // A real StateManager. Its constructor kicks off an async registerView() that needs a
@@ -110,6 +114,7 @@ describe('settings block round-trip', () => {
       'track-last-moved',
       'compact-lanes',
       'lane-card-templates',
+      'lane-colors',
     ] as const) {
       expect(settingKeyLookup.has(k)).toBe(true);
     }
@@ -123,6 +128,7 @@ describe('settings block round-trip', () => {
     expect(parsed.settings['track-last-moved']).toBe(true);
     expect(parsed.settings['compact-lanes']).toEqual(boardSettings['compact-lanes']);
     expect(parsed.settings['lane-card-templates']).toEqual(boardSettings['lane-card-templates']);
+    expect(parsed.settings['lane-colors']).toEqual(boardSettings['lane-colors']);
   });
 
   it('is stable across a second write/read', () => {
@@ -132,9 +138,13 @@ describe('settings block round-trip', () => {
   });
 
   it('keeps empty array / object values', () => {
-    const { parsed } = roundTrip({ 'compact-lanes': [], 'lane-card-templates': {} }, sm);
+    const { parsed } = roundTrip(
+      { 'compact-lanes': [], 'lane-card-templates': {}, 'lane-colors': {} },
+      sm
+    );
     expect(parsed.settings['compact-lanes']).toEqual([]);
     expect(parsed.settings['lane-card-templates']).toEqual({});
+    expect(parsed.settings['lane-colors']).toEqual({});
   });
 });
 
@@ -148,6 +158,7 @@ describe('StateManager setting access', () => {
     // Unset keys come back as null/undefined (existing getGlobalSetting fallback): "none".
     expect(sm.getSetting('compact-lanes') ?? undefined).toBeUndefined();
     expect(sm.getSetting('lane-card-templates') ?? undefined).toBeUndefined();
+    expect(sm.getSetting('lane-colors') ?? undefined).toBeUndefined();
   });
 
   it('reads parsed board values, typed', async () => {
@@ -163,6 +174,8 @@ describe('StateManager setting access', () => {
     expect(sm.getSetting('track-last-moved')).toBe(true);
     expect(lanes).toEqual(boardSettings['compact-lanes']);
     expect(templates).toEqual(boardSettings['lane-card-templates']);
+    const colors: Record<string, string> | undefined = sm.getSetting('lane-colors');
+    expect(colors).toEqual(boardSettings['lane-colors']);
   });
 
   it('falls back to global values, with board values taking precedence', async () => {

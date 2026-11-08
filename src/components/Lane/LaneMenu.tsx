@@ -10,9 +10,11 @@ import { anyToString } from '../Item/MetadataTable';
 import { KanbanContext } from '../context';
 import { c, generateInstanceId } from '../helpers';
 import { EditState, Lane, LaneSort, LaneTemplate } from '../types';
+import { LaneColorModal } from './LaneColorModal';
 import { LaneTemplateModal } from './LaneTemplateModal';
 import { isCompact, toggleCompactLane } from './compact';
 import { updateCompactLanes } from './compactSetting';
+import { getLaneColor, setLaneColor, updateLaneColors } from './laneColor';
 import { getLaneTemplate, setLaneTemplate, updateLaneTemplates } from './laneTemplate';
 
 export type LaneAction = 'delete' | 'archive' | 'archive-items' | null;
@@ -162,6 +164,18 @@ export function useSettingsMenu({ setEditState, path, lane }: UseSettingsMenuPar
             const initial = getLaneTemplate(stateManager.getSetting('lane-card-templates'), title);
             new LaneTemplateModal(view.app, title, initial, (text) =>
               updateLaneTemplates(stateManager, (map) => setLaneTemplate(map, title, text))
+            ).open();
+          });
+      })
+      .addItem((item) => {
+        item
+          .setIcon('lucide-palette')
+          .setTitle(t('Set color…' as any))
+          .onClick(() => {
+            const title = lane.data.title;
+            const initial = getLaneColor(stateManager.getSetting('lane-colors'), title);
+            new LaneColorModal(view.app, title, initial, (color) =>
+              updateLaneColors(stateManager, (map) => setLaneColor(map, title, color))
             ).open();
           });
       })

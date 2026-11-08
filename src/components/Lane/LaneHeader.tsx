@@ -17,6 +17,7 @@ import { LaneSettings } from './LaneSettings';
 import { LaneLimitCounter, LaneTitle } from './LaneTitle';
 import { renameCompactLane } from './compact';
 import { updateCompactLanes } from './compactSetting';
+import { renameLaneColor, updateLaneColors } from './laneColor';
 import { renameLaneTemplate, updateLaneTemplates } from './laneTemplate';
 
 interface LaneHeaderProps {
@@ -125,6 +126,8 @@ export const LaneHeader = memo(function LaneHeader({
         updateCompactLanes(stateManager, (list) => renameCompactLane(list, lane.data.title, title));
         // Same for the per-lane card template.
         updateLaneTemplates(stateManager, (map) => renameLaneTemplate(map, lane.data.title, title));
+        // And the lane colour.
+        updateLaneColors(stateManager, (map) => renameLaneColor(map, lane.data.title, title));
       }
     },
     [boardModifiers, stateManager, lane, lanePath]

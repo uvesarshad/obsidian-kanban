@@ -68,6 +68,7 @@ export interface KanbanSettings {
   'hide-card-count'?: boolean;
   'inline-metadata-position'?: 'body' | 'footer' | 'metadata-table';
   'lane-card-templates'?: Record<string, string>;
+  'lane-colors'?: Record<string, string>;
   'lane-width'?: number;
   'link-date-to-daily-note'?: boolean;
   'list-collapse'?: boolean[];
@@ -121,6 +122,7 @@ export const settingKeyLookup: Set<keyof KanbanSettings> = new Set([
   'hide-card-count',
   'inline-metadata-position',
   'lane-card-templates',
+  'lane-colors',
   'lane-width',
   'link-date-to-daily-note',
   'list-collapse',
