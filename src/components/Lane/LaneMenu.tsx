@@ -146,11 +146,7 @@ export function useSettingsMenu({ setEditState, path, lane }: UseSettingsMenuPar
       .addItem((item) => {
         item
           .setIcon(laneIsCompact ? 'lucide-unfold-vertical' : 'lucide-fold-vertical')
-          .setTitle(
-            laneIsCompact
-              ? t('Expand cards' as any) || 'Expand cards'
-              : t('Compact cards' as any) || 'Compact cards'
-          )
+          .setTitle(laneIsCompact ? t('Expand cards') : t('Compact cards'))
           .onClick(() =>
             updateCompactLanes(stateManager, (list) => toggleCompactLane(list, lane.data.title))
           );

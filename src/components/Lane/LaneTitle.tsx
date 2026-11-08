@@ -39,9 +39,9 @@ export function LaneLimitCounter({
   // Never colour alone: the state also has an icon and a text label.
   const wipLabel =
     wip === 'over'
-      ? `${t('List is over its card limit' as any) || 'List is over its card limit'} (${itemCount}/${maxItems})`
+      ? `${t('List is over its card limit')} (${itemCount}/${maxItems})`
       : wip === 'full'
-        ? `${t('List has reached its card limit' as any) || 'List has reached its card limit'} (${itemCount}/${maxItems})`
+        ? `${t('List has reached its card limit')} (${itemCount}/${maxItems})`
         : undefined;
 
   return (
