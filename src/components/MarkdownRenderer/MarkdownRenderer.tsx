@@ -1,8 +1,13 @@
 /* eslint-disable @typescript-eslint/ban-ts-comment */
 import classcat from 'classcat';
 import Mark from 'mark.js';
-import moment from 'moment';
-import { Component, MarkdownRenderer as ObsidianRenderer, getLinkpath } from 'obsidian';
+import type { Moment } from 'moment';
+import {
+  Component,
+  MarkdownRenderer as ObsidianRenderer,
+  getLinkpath,
+  moment,
+} from 'obsidian';
 import { CSSProperties, memo, useEffect, useRef } from 'preact/compat';
 import { useContext } from 'preact/hooks';
 import { KanbanView } from 'src/KanbanView';
@@ -37,7 +42,7 @@ function colorizeTags(wrapperEl: HTMLElement, getTagColor: (tag: string) => TagC
   });
 }
 
-function colorizeDates(wrapperEl: HTMLElement, getDateColor: (date: moment.Moment) => DateColor) {
+function colorizeDates(wrapperEl: HTMLElement, getDateColor: (date: Moment) => DateColor) {
   if (!wrapperEl) return;
   const dateEls = wrapperEl.querySelectorAll<HTMLElement>('.' + c('date'));
   if (!dateEls?.length) return;
