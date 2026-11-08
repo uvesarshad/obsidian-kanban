@@ -1,1 +1,80 @@
-/* popup-notes — owned by the task that builds this feature */
+/* popup-notes — Edit/Preview toggle and rendered preview for the popup notes */
+
+.kanban-plugin__card-popup {
+  .kanban-plugin__card-popup-notes-modes {
+    display: inline-flex;
+    gap: 2px;
+    padding: 2px;
+    border-radius: var(--radius-s);
+    background: var(--background-modifier-hover);
+    text-transform: none;
+    letter-spacing: normal;
+  }
+
+  .kanban-plugin__card-popup-notes-mode {
+    height: auto;
+    padding: 1px var(--size-4-2);
+    border: none;
+    border-radius: calc(var(--radius-s) - 1px);
+    box-shadow: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: var(--font-ui-smaller);
+    font-weight: var(--font-medium);
+    cursor: pointer;
+
+    &:hover {
+      color: var(--text-normal);
+    }
+
+    &.is-active {
+      background: var(--background-primary);
+      color: var(--text-normal);
+      box-shadow: 0 0 0 1px var(--background-modifier-border);
+    }
+
+    &:focus-visible {
+      box-shadow: 0 0 0 2px var(--background-modifier-border-focus);
+    }
+  }
+
+  .kanban-plugin__card-popup-notes-edit.is-hidden,
+  .kanban-plugin__card-popup-notes-preview.is-hidden,
+  .kanban-plugin__card-popup-notes-preview .is-hidden {
+    display: none;
+  }
+
+  .kanban-plugin__card-popup-notes-preview {
+    min-height: 120px;
+    max-height: 40vh;
+    overflow-y: auto;
+    padding: var(--size-4-2) var(--size-4-3);
+    border: 1px solid var(--background-modifier-border);
+    border-radius: var(--radius-s);
+    background: var(--background-primary);
+    color: var(--text-normal);
+    cursor: text;
+
+    /* Links, embeds and checkboxes keep their own pointer. */
+    a,
+    .task-list-item-checkbox,
+    .markdown-embed {
+      cursor: pointer;
+    }
+
+    .kanban-plugin__card-popup-notes-markdown {
+      > .kanban-plugin__markdown-preview-view > :first-child {
+        margin-top: 0;
+      }
+
+      > .kanban-plugin__markdown-preview-view > :last-child {
+        margin-bottom: 0;
+      }
+    }
+  }
+
+  .kanban-plugin__card-popup-notes-placeholder {
+    color: var(--text-faint);
+    pointer-events: none;
+  }
+}
