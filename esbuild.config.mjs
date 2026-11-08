@@ -247,7 +247,7 @@ const context = await esbuild.context({
     ...builtins,
   ],
   format: 'cjs',
-  target: 'es2018',
+  target: 'es2020',
   logLevel: 'info',
   sourcemap: isProd ? false : 'inline',
   treeShaking: true,
@@ -257,6 +257,9 @@ const context = await esbuild.context({
 
 if (isProd) {
   await context.rebuild();
+  for (const file of ['main.js', 'styles.css']) {
+    if (fs.existsSync(file)) console.log(`${file}: ${fs.statSync(file).size} bytes`);
+  }
   process.exit(0);
 } else {
   await context.watch();
