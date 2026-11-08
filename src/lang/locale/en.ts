@@ -5,6 +5,8 @@ const en = {
   'Open card': 'Open card',
   Edit: 'Edit',
   Preview: 'Preview',
+  'Remove tag': 'Remove tag',
+  'Add assignee': 'Add assignee',
   'Card title': 'Card title',
   Notes: 'Notes',
   'Add notes...': 'Add notes...',

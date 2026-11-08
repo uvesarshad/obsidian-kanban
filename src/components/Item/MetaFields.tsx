@@ -96,7 +96,7 @@ function TagsField({ draft, title }: { draft: CardDraft; title: string }) {
           <button
             type="button"
             className={c('popup-meta-chip-clear')}
-            aria-label={t('Remove tag' as any)}
+            aria-label={t('Remove tag')}
             onClick={() => draft.setTitle(removeTag(draft.title, tag))}
           >
             <Icon name="lucide-x" />
@@ -150,8 +150,8 @@ function AssigneeField({ draft, title }: { draft: CardDraft; title: string }) {
         type="text"
         className={`${c('popup-meta-input')} ${c('popup-meta-assignee-input')}`}
         value={text}
-        placeholder={t('Add assignee' as any)}
-        aria-label={t('Add assignee' as any)}
+        placeholder={t('Add assignee')}
+        aria-label={t('Add assignee')}
         onInput={(e) => {
           const next = (e.target as HTMLInputElement).value;
           setText(next);
