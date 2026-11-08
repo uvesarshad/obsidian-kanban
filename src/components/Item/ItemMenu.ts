@@ -7,6 +7,7 @@ import { moveEntity } from 'src/dnd/util/data';
 import { t } from 'src/lang/helpers';
 
 import { BoardModifiers } from '../../helpers/boardModifiers';
+import { stampLaneMove } from '../../helpers/lastMoved';
 import { applyTemplate, escapeRegExpStr, generateInstanceId } from '../helpers';
 import { EditState, Item } from '../types';
 import {
@@ -287,7 +288,10 @@ export function useItemMenu({
               .onClick(() => {
                 if (path[0] === i) return;
                 stateManager.setState((boardData) => {
-                  return moveEntity(boardData, path, [i, 0]);
+                  const destination = [i, 0];
+                  return moveEntity(boardData, path, destination, (entity) =>
+                    stampLaneMove(stateManager, boardData, path, boardData, destination, entity)
+                  );
                 });
               })
           );

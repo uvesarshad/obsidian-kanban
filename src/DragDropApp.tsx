@@ -19,6 +19,7 @@ import {
   updateEntity,
 } from './dnd/util/data';
 import { getBoardModifiers } from './helpers/boardModifiers';
+import { stampLaneMove } from './helpers/lastMoved';
 import KanbanPlugin from './main';
 import { frontmatterKey } from './parsers/common';
 import {
@@ -126,7 +127,7 @@ export function DragDropApp({ win, plugin }: { win: Window; plugin: KanbanPlugin
                   dropPath,
                   entity
                 );
-                return next;
+                return stampLaneMove(stateManager, board, dragPath, board, dropPath, next);
               }
               return entity;
             },
@@ -215,7 +216,16 @@ export function DragDropApp({ win, plugin }: { win: Window; plugin: KanbanPlugin
               entity
             );
             replacementEntity = replacement;
-            toInsert.push(next);
+            toInsert.push(
+              stampLaneMove(
+                destinationStateManager,
+                sourceBoard,
+                dragPath,
+                destinationBoard,
+                dropPath,
+                next
+              )
+            );
           } else {
             toInsert.push(entity);
           }
