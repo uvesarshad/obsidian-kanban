@@ -18,6 +18,7 @@ import { StateManager } from './StateManager';
 import { DateSuggest, TimeSuggest } from './components/Editor/suggest';
 import { getParentWindow } from './dnd/util/getWindow';
 import { hasFrontmatterKey } from './helpers';
+import { exportBoardToNote } from './helpers/exportCards';
 import { ChangedFileInfo, queueFileChange, scheduleIdle } from './helpers/fileChangeScope';
 import { t } from './lang/helpers';
 import { basicFrontmatter, frontmatterKey } from './parsers/common';
@@ -628,6 +629,38 @@ export default class KanbanPlugin extends Plugin {
         this.stateManagers.get(activeView.file).archiveCompletedCards();
       },
     });
+
+    // --- Export cards to a note (start) ---
+    this.addCommand({
+      id: 'export-cards-to-note',
+      name: t('Export cards to a note' as any),
+      checkCallback: (checking) => {
+        const activeView = app.workspace.getActiveViewOfType(KanbanView);
+
+        if (!activeView) return false;
+        if (checking) return true;
+
+        const stateManager = this.stateManagers.get(activeView.file);
+        if (!stateManager?.state) return;
+
+        exportBoardToNote(
+          app,
+          activeView.file,
+          stateManager.state,
+          {
+            dateTrigger: stateManager.getSetting('date-trigger'),
+            timeTrigger: stateManager.getSetting('time-trigger'),
+          },
+          {
+            confirmTitle: t('Overwrite the existing note?' as any),
+            confirmButton: t('Overwrite' as any),
+            cancelButton: t('Cancel'),
+            done: t('Cards exported' as any),
+          }
+        ).catch((e) => console.error(e));
+      },
+    });
+    // --- Export cards to a note (end) ---
 
     this.addCommand({
       id: 'toggle-kanban-view',
