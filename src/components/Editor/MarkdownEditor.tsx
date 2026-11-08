@@ -10,6 +10,7 @@ import { t } from 'src/lang/helpers';
 
 import { KanbanContext } from '../context';
 import { c, noop } from '../helpers';
+import { delegateLatest } from '../MarkdownRenderer/latestRef';
 import { EditState, isEditing } from '../types';
 import { datePlugins, stateManagerField } from './dateWidget';
 import { matchDateTrigger, matchTimeTrigger } from './suggest';
@@ -111,7 +112,17 @@ export function MarkdownEditor({
   const elRef = useRef<HTMLDivElement>();
   const internalRef = useRef<EditorView>();
 
+  // The editor is built once, so it must read callbacks through this ref to
+  // always call the newest ones (otherwise they would be stale closures).
+  const callbacks = useRef({ onEnter, onEscape, onSubmit, onPaste, onChange });
+  callbacks.current = { onEnter, onEscape, onSubmit, onPaste, onChange };
+
   useEffect(() => {
+    const callOnEnter = delegateLatest(callbacks, 'onEnter', false);
+    const callOnEscape = delegateLatest(callbacks, 'onEscape');
+    const callOnPaste = delegateLatest(callbacks, 'onPaste');
+    const callOnChange = delegateLatest(callbacks, 'onChange');
+
     class Editor extends view.plugin.MarkdownEditor {
       isKanbanEditor = true;
 
@@ -129,7 +140,7 @@ export function MarkdownEditor({
       updateBottomPadding() {}
       onUpdate(update: ViewUpdate, changed: boolean) {
         super.onUpdate(update, changed);
-        onChange && onChange(update);
+        callOnChange(update);
       }
       buildLocalExtensions(): Extension[] {
         const extensions = super.buildLocalExtensions();
@@ -169,14 +180,14 @@ export function MarkdownEditor({
           extensions.push(
             Prec.high(
               EditorView.domEventHandlers({
-                paste: onPaste,
+                paste: callOnPaste,
               })
             )
           );
         }
 
         const makeEnterHandler = (mod: boolean, shift: boolean) => (cm: EditorView) => {
-          const didRun = onEnter(cm, mod, shift);
+          const didRun = callOnEnter(cm, mod, shift);
           if (didRun) return true;
           if (this.app.vault.getConfig('smartIndentList')) {
             this.editor.newlineAndIndentContinueMarkdownList();
@@ -204,7 +215,7 @@ export function MarkdownEditor({
               {
                 key: 'Escape',
                 run: (cm) => {
-                  onEscape(cm);
+                  callOnEscape(cm);
                   return false;
                 },
                 preventDefault: true,
@@ -249,13 +260,16 @@ export function MarkdownEditor({
     return () => {
       if (Platform.isMobile) {
         cm.dom.win.removeEventListener('keyboardDidShow', onShow);
+      }
 
-        if (view.activeEditor === controller) {
-          view.activeEditor = null;
-        }
+      // Never leave a destroyed editor registered as the active one.
+      if (view.activeEditor === controller) {
+        view.activeEditor = null;
+      }
 
-        if (app.workspace.activeEditor === controller) {
-          app.workspace.activeEditor = null;
+      if (app.workspace.activeEditor === controller) {
+        app.workspace.activeEditor = null;
+        if (Platform.isMobile) {
           (app as any).mobileToolbar.update();
           view.contentEl.removeClass('is-mobile-editing');
         }
@@ -274,7 +288,7 @@ export function MarkdownEditor({
       <div className={classcat(cls)} ref={elRef}></div>
       {Platform.isMobile && (
         <button
-          onClick={() => onSubmit(internalRef.current)}
+          onClick={() => callbacks.current.onSubmit(internalRef.current)}
           className={classcat([c('item-submit-button'), 'mod-cta'])}
         >
           {t('Submit')}

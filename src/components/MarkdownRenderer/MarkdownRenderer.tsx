@@ -13,6 +13,7 @@ import { applyCheckboxIndexes } from '../../helpers/renderMarkdown';
 import { IntersectionObserverContext, KanbanContext, SortContext } from '../context';
 import { c, useGetDateColorFn, useGetTagColorFn } from '../helpers';
 import { DateColor, TagColor } from '../types';
+import { RunToken } from './latestRef';
 
 interface MarkdownRendererProps extends HTMLAttributes<HTMLDivElement> {
   className?: string;
@@ -59,7 +60,8 @@ export class BasicMarkdownRenderer extends Component {
   containerEl: HTMLElement;
   wrapperEl: HTMLElement;
   renderCapability: PromiseCapability;
-  observer: ResizeObserver;
+  observer?: ResizeObserver;
+  runToken = new RunToken();
   isVisible: boolean = false;
   mark: Mark;
 
@@ -84,8 +86,14 @@ export class BasicMarkdownRenderer extends Component {
     this.render();
   }
 
+  onunload() {
+    // Invalidate any in-flight render so it can't register after unload.
+    this.runToken.invalidate();
+  }
+
   // eslint-disable-next-line react/require-render-return
   async render() {
+    const token = this.runToken.begin();
     this.containerEl.empty();
 
     await ObsidianRenderer.render(
@@ -97,6 +105,8 @@ export class BasicMarkdownRenderer extends Component {
     );
 
     this.renderCapability.resolve();
+    // A newer render (or an unload) superseded this one while it was awaiting.
+    if (!this.runToken.isCurrent(token)) return;
     if (!(this.view as any)?._loaded || !(this as any)._loaded) return;
 
     const { containerEl } = this;
@@ -104,7 +114,9 @@ export class BasicMarkdownRenderer extends Component {
     this.resolveLinks();
     applyCheckboxIndexes(containerEl);
 
-    this.observer = new ResizeObserver((entries) => {
+    // Everything below is registered with the Component, so unload() (which
+    // set() calls before re-rendering) removes it instead of accumulating.
+    const observer = new ResizeObserver((entries) => {
       if (!entries.length) return;
 
       const entry = entries.first().contentBoxSize[0];
@@ -121,12 +133,20 @@ export class BasicMarkdownRenderer extends Component {
       this.lastWidth = entry.inlineSize;
       this.lastHeight = entry.blockSize;
     });
+    this.observer = observer;
 
-    containerEl.win.setTimeout(() => {
-      this.observer.observe(containerEl, { box: 'border-box' });
+    const timeout = containerEl.win.setTimeout(() => {
+      observer.observe(containerEl, { box: 'border-box' });
     });
 
-    containerEl.addEventListener(
+    this.register(() => {
+      containerEl.win.clearTimeout(timeout);
+      observer.disconnect();
+      if (this.observer === observer) this.observer = undefined;
+    });
+
+    this.registerDomEvent(
+      containerEl,
       'click',
       (evt) => {
         const { targetNode } = evt;
@@ -142,7 +162,8 @@ export class BasicMarkdownRenderer extends Component {
       { capture: true }
     );
 
-    containerEl.addEventListener(
+    this.registerDomEvent(
+      containerEl,
       'contextmenu',
       (evt) => {
         const { targetNode } = evt;
