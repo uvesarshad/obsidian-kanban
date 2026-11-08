@@ -306,6 +306,16 @@ export const MarkdownRenderer = memo(function MarkdownPreviewRenderer({
       renderer.current = preview;
       preview.migrate(elRef.current);
 
+      // Cards that render late (lazy pre-render) were not there when the
+      // colour/search effects ran, so apply them once the render finishes.
+      preview.renderCapability.promise.then(() => {
+        if (!elRef.current) return;
+        colorizeTags(elRef.current, getTagColor);
+        colorizeDates(elRef.current, getDateColor);
+        preview.mark.unmark();
+        if (searchQuery?.trim()) preview.mark.mark(searchQuery);
+      });
+
       entityManager?.emitter.on('visibility-change', onVisibilityChange);
       return () => entityManager?.emitter.off('visibility-change', onVisibilityChange);
     }
