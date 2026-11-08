@@ -1,7 +1,7 @@
 import update from 'immutability-helper';
 import { App, MarkdownView, TFile, moment } from 'obsidian';
 import Preact, { Dispatch, RefObject, useEffect } from 'preact/compat';
-import { StateUpdater, useMemo } from 'preact/hooks';
+import { StateUpdater, useCallback, useMemo } from 'preact/hooks';
 import { StateManager } from 'src/StateManager';
 import { Path } from 'src/dnd/types';
 import { getEntityFromPath } from 'src/dnd/util/data';
@@ -354,6 +354,53 @@ export function useOnMount(refs: RefObject<HTMLElement>[], cb: () => void, onUnm
   }, []);
 }
 
+export interface SearchMatches {
+  query: string;
+  items: Set<Item>;
+  lanes: Set<Lane>;
+}
+
+/**
+ * Normalise a raw search query and collect the matching items and lanes.
+ * Returns `null` when the normalised query is empty, so the caller can fall
+ * back to a value that does not depend on the board.
+ */
+export function getSearchMatches(board: Board, rawQuery: string): SearchMatches | null {
+  const query = rawQuery.trim().toLocaleLowerCase();
+  if (!query) return null;
+
+  const lanes = new Set<Lane>();
+  const items = new Set<Item>();
+
+  board.children.forEach((lane) => {
+    let laneMatched = false;
+    lane.children.forEach((item) => {
+      if (item.data.titleSearch.includes(query)) {
+        laneMatched = true;
+        items.add(item);
+      }
+    });
+    if (laneMatched) lanes.add(lane);
+  });
+
+  return { query, items, lanes };
+}
+
+/**
+ * Pick the SearchContext value. While nothing is searched it returns `idleValue`
+ * unchanged, so board edits don't hand every consumer a new context object (A9).
+ */
+export function selectSearchValue(
+  matches: SearchMatches | null,
+  idleValue: SearchContextProps
+): SearchContextProps {
+  return matches ? { ...matches, search: idleValue.search } : idleValue;
+}
+
+export function createIdleSearchValue(search: SearchContextProps['search']): SearchContextProps {
+  return { query: '', items: new Set(), lanes: new Set(), search };
+}
+
 export function useSearchValue(
   board: Board,
   query: string,
@@ -361,43 +408,27 @@ export function useSearchValue(
   setDebouncedSearchQuery: Dispatch<StateUpdater<string>>,
   setIsSearching: Dispatch<StateUpdater<boolean>>
 ) {
-  return useMemo<SearchContextProps>(() => {
-    query = query.trim().toLocaleLowerCase();
+  // State setters are stable, so `search` and the idle value are created once.
+  const search = useCallback<SearchContextProps['search']>(
+    (query, immediate) => {
+      if (!query) {
+        setIsSearching(false);
+        setSearchQuery('');
+        setDebouncedSearchQuery('');
+      }
+      setIsSearching(true);
+      if (immediate) {
+        setSearchQuery(query);
+        setDebouncedSearchQuery(query);
+      } else {
+        setSearchQuery(query);
+      }
+    },
+    [setSearchQuery, setDebouncedSearchQuery, setIsSearching]
+  );
 
-    const lanes = new Set<Lane>();
-    const items = new Set<Item>();
+  const idleValue = useMemo(() => createIdleSearchValue(search), [search]);
+  const matches = useMemo(() => getSearchMatches(board, query), [board, query]);
 
-    if (query) {
-      board.children.forEach((lane) => {
-        let laneMatched = false;
-        lane.children.forEach((item) => {
-          if (item.data.titleSearch.includes(query)) {
-            laneMatched = true;
-            items.add(item);
-          }
-        });
-        if (laneMatched) lanes.add(lane);
-      });
-    }
-
-    return {
-      lanes,
-      items,
-      query,
-      search: (query, immediate) => {
-        if (!query) {
-          setIsSearching(false);
-          setSearchQuery('');
-          setDebouncedSearchQuery('');
-        }
-        setIsSearching(true);
-        if (immediate) {
-          setSearchQuery(query);
-          setDebouncedSearchQuery(query);
-        } else {
-          setSearchQuery(query);
-        }
-      },
-    };
-  }, [board, query, setSearchQuery, setDebouncedSearchQuery]);
+  return useMemo(() => selectSearchValue(matches, idleValue), [matches, idleValue]);
 }

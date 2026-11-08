@@ -30,6 +30,10 @@ export interface DraggableItemProps {
   itemIndex: number;
   isStatic?: boolean;
   shouldMarkItemsComplete?: boolean;
+  // Search state is passed down by `Items` rather than read from SearchContext,
+  // so a board change only re-renders the cards whose props actually changed.
+  isMatch?: boolean;
+  searchQuery?: string;
 }
 
 export interface ItemInnerProps {
@@ -180,31 +184,28 @@ const ItemInner = memo(function ItemInner({
 export const DraggableItem = memo(function DraggableItem(props: DraggableItemProps) {
   const elementRef = useRef<HTMLDivElement>(null);
   const measureRef = useRef<HTMLDivElement>(null);
-  const search = useContext(SearchContext);
 
-  const { itemIndex, ...innerProps } = props;
+  const { itemIndex, isMatch, searchQuery, ...innerProps } = props;
 
   const bindHandle = useDragHandle(measureRef, measureRef);
 
-  const isMatch = search?.query ? innerProps.item.data.titleSearch.includes(search.query) : false;
+  // Must keep a stable identity: a new ref function on each render makes Preact
+  // call the old one with null and the new one with the element every time.
+  const wrapperRef = useCallback(
+    (el: HTMLDivElement | null) => {
+      measureRef.current = el;
+      bindHandle(el);
+    },
+    [bindHandle]
+  );
+
   const classModifiers: string[] = getItemClassModifiers(innerProps.item);
 
   return (
-    <div
-      ref={(el) => {
-        measureRef.current = el;
-        bindHandle(el);
-      }}
-      className={c('item-wrapper')}
-    >
+    <div ref={wrapperRef} className={c('item-wrapper')}>
       <div ref={elementRef} className={classcat([c('item'), ...classModifiers])}>
         {props.isStatic ? (
-          <ItemInner
-            {...innerProps}
-            isMatch={isMatch}
-            searchQuery={search?.query}
-            isStatic={true}
-          />
+          <ItemInner {...innerProps} isMatch={isMatch} searchQuery={searchQuery} isStatic={true} />
         ) : (
           <Droppable
             elementRef={elementRef}
@@ -213,7 +214,7 @@ export const DraggableItem = memo(function DraggableItem(props: DraggableItemPro
             index={itemIndex}
             data={props.item}
           >
-            <ItemInner {...innerProps} isMatch={isMatch} searchQuery={search?.query} />
+            <ItemInner {...innerProps} isMatch={isMatch} searchQuery={searchQuery} />
           </Droppable>
         )}
       </div>
@@ -235,13 +236,17 @@ export const Items = memo(function Items({ isStatic, items, shouldMarkItemsCompl
   return (
     <>
       {items.map((item, i) => {
-        return search?.query && !search.items.has(item) ? null : (
+        const query = search?.query;
+        if (query && !search.items.has(item)) return null;
+        return (
           <DraggableItem
             key={boardView + item.id}
             item={item}
             itemIndex={i}
             shouldMarkItemsComplete={shouldMarkItemsComplete}
             isStatic={isStatic}
+            isMatch={query ? item.data.titleSearch.includes(query) : false}
+            searchQuery={query}
           />
         );
       })}

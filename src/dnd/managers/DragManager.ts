@@ -8,12 +8,14 @@ import { DndManagerContext } from '../components/context';
 import { Coordinates, Entity, Hitbox, Side } from '../types';
 import { rafThrottle } from '../util/animation';
 import { createHTMLDndEntity } from '../util/createHTMLDndEntity';
+import { HandleBinder, attachDragHandleListeners, createHandleBinder } from '../util/handleBinder';
 import {
   adjustHitboxForMovement,
   distanceBetween,
   getBestIntersect,
   getScrollIntersection,
 } from '../util/hitbox';
+import type { DndManager } from './DndManager';
 
 export interface DragEventData {
   dragEntity?: Entity;
@@ -339,140 +341,154 @@ const cancelEvent = (e: TouchEvent) => {
   e.stopPropagation();
 };
 
+/**
+ * Returns a stable ref callback that makes the element it receives a drag handle.
+ *
+ * The callback is idempotent: Preact may call it with the same element, with
+ * `null` (on unmount, or when a parent passes a new inline ref), or with a new
+ * element. Listeners are attached once per element and removed when the ref is
+ * cleared or moves to another element, so they never pile up across re-renders.
+ *
+ * `_handleElement` is kept for call-site compatibility; the binder tracks the
+ * bound element itself.
+ */
 export function useDragHandle(
   droppableElement: RefObject<HTMLElement | null>,
-  handleElement: RefObject<HTMLElement | null>
-) {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  _handleElement: RefObject<HTMLElement | null>
+): HandleBinder<HTMLElement> {
   const dndManager = useContext(DndManagerContext);
-  const unbind = useRef(() => {});
+  const dndManagerRef = useRef(dndManager);
+  dndManagerRef.current = dndManager;
 
-  return useCallback((el: HTMLElement) => {
-    if (handleElement.current !== el) {
-      unbind.current();
-      unbind.current = () => {};
-    }
-    if (!el) return;
+  const binderRef = useRef<HandleBinder<HTMLElement> | null>(null);
+  if (!binderRef.current) {
+    binderRef.current = createHandleBinder<HTMLElement>((handle) =>
+      bindDragHandle(handle, droppableElement, dndManagerRef)
+    );
+  }
 
-    const handle = el;
-    const onPointerDown = (e: PointerEvent) => {
-      if (e.defaultPrevented || !dndManager || !droppableElement.current) return;
-      const droppable = droppableElement.current;
+  return binderRef.current;
+}
 
-      let node = e.targetNode;
-      while (node) {
-        if (node.instanceOf(HTMLElement) && node.dataset.ignoreDrag) {
-          return;
-        }
-        node = node.parentElement;
-      }
+function bindDragHandle(
+  handle: HTMLElement,
+  droppableElement: RefObject<HTMLElement | null>,
+  dndManagerRef: RefObject<DndManager | null>
+) {
+  const onPointerDown = (e: PointerEvent) => {
+    const dndManager = dndManagerRef.current;
+    if (e.defaultPrevented || !dndManager || !droppableElement.current) return;
+    const droppable = droppableElement.current;
 
-      // We only care about left mouse / touch contact
-      // https://developer.mozilla.org/en-US/docs/Web/API/Pointer_events#determining_button_states
-      if (e.button !== 0 && e.buttons !== 1) {
+    let node = e.targetNode;
+    while (node) {
+      if (node.instanceOf(HTMLElement) && node.dataset.ignoreDrag) {
         return;
       }
+      node = node.parentElement;
+    }
 
-      const win = e.view;
-      const isTouchEvent = ['pen', 'touch'].includes(e.pointerType);
-      const pointerId = e.pointerId;
+    // We only care about left mouse / touch contact
+    // https://developer.mozilla.org/en-US/docs/Web/API/Pointer_events#determining_button_states
+    if (e.button !== 0 && e.buttons !== 1) {
+      return;
+    }
 
-      if (!isTouchEvent) {
-        e.stopPropagation();
-        e.preventDefault();
-      }
+    const win = e.view;
+    const isTouchEvent = ['pen', 'touch'].includes(e.pointerType);
+    const pointerId = e.pointerId;
 
-      const initialEvent = e;
-      const initialPosition: Coordinates = {
-        x: e.pageX,
-        y: e.pageY,
-      };
+    if (!isTouchEvent) {
+      e.stopPropagation();
+      e.preventDefault();
+    }
 
-      let isDragging = false;
-      let longPressTimeout = 0;
+    const initialEvent = e;
+    const initialPosition: Coordinates = {
+      x: e.pageX,
+      y: e.pageY,
+    };
 
+    let isDragging = false;
+    let longPressTimeout = 0;
+
+    if (isTouchEvent) {
+      win.addEventListener('contextmenu', cancelEvent, true);
+
+      longPressTimeout = win.setTimeout(() => {
+        dndManager.dragManager.dragStart(initialEvent, droppable);
+        isDragging = true;
+        win.addEventListener('touchmove', cancelEvent, {
+          passive: false,
+        });
+      }, 500);
+    }
+
+    const onMove = rafThrottle(win, (e: PointerEvent) => {
+      if (e.pointerId !== pointerId) return;
       if (isTouchEvent) {
-        win.addEventListener('contextmenu', cancelEvent, true);
-
-        longPressTimeout = win.setTimeout(() => {
-          dndManager.dragManager.dragStart(initialEvent, droppable);
-          isDragging = true;
-          win.addEventListener('touchmove', cancelEvent, {
-            passive: false,
-          });
-        }, 500);
-      }
-
-      const onMove = rafThrottle(win, (e: PointerEvent) => {
-        if (e.pointerId !== pointerId) return;
-        if (isTouchEvent) {
-          if (!isDragging) {
-            if (
-              distanceBetween(initialPosition, {
-                x: e.pageX,
-                y: e.pageY,
-              }) > 5
-            ) {
-              win.clearTimeout(longPressTimeout);
-              win.removeEventListener('touchmove', cancelEvent);
-              win.removeEventListener('contextmenu', cancelEvent, true);
-              win.removeEventListener('pointermove', onMove);
-              win.removeEventListener('pointerup', onEnd);
-              win.removeEventListener('pointercancel', onEnd);
-            }
-          } else {
-            dndManager.dragManager.dragMove(e);
+        if (!isDragging) {
+          if (
+            distanceBetween(initialPosition, {
+              x: e.pageX,
+              y: e.pageY,
+            }) > 5
+          ) {
+            win.clearTimeout(longPressTimeout);
+            win.removeEventListener('touchmove', cancelEvent);
+            win.removeEventListener('contextmenu', cancelEvent, true);
+            win.removeEventListener('pointermove', onMove);
+            win.removeEventListener('pointerup', onEnd);
+            win.removeEventListener('pointercancel', onEnd);
           }
         } else {
-          if (!isDragging) {
-            if (
-              distanceBetween(initialPosition, {
-                x: e.pageX,
-                y: e.pageY,
-              }) > 5
-            ) {
-              dndManager.dragManager.dragStart(initialEvent, droppable);
-              isDragging = true;
-            }
-          } else {
-            dndManager.dragManager.dragMove(e);
+          dndManager.dragManager.dragMove(e);
+        }
+      } else {
+        if (!isDragging) {
+          if (
+            distanceBetween(initialPosition, {
+              x: e.pageX,
+              y: e.pageY,
+            }) > 5
+          ) {
+            dndManager.dragManager.dragStart(initialEvent, droppable);
+            isDragging = true;
           }
+        } else {
+          dndManager.dragManager.dragMove(e);
         }
-      });
+      }
+    });
 
-      const onEnd = (e: PointerEvent) => {
-        if (e.pointerId !== pointerId) return;
-        win.clearTimeout(longPressTimeout);
-        isDragging = false;
+    const onEnd = (e: PointerEvent) => {
+      if (e.pointerId !== pointerId) return;
+      win.clearTimeout(longPressTimeout);
+      isDragging = false;
 
-        dndManager.dragManager.dragEnd(e);
+      dndManager.dragManager.dragEnd(e);
 
-        win.removeEventListener('pointermove', onMove);
-        win.removeEventListener('pointerup', onEnd);
-        win.removeEventListener('pointercancel', onEnd);
+      win.removeEventListener('pointermove', onMove);
+      win.removeEventListener('pointerup', onEnd);
+      win.removeEventListener('pointercancel', onEnd);
 
-        if (isTouchEvent) {
-          win.removeEventListener('contextmenu', cancelEvent, true);
-          win.removeEventListener('touchmove', cancelEvent);
-        }
-      };
-
-      win.addEventListener('pointermove', onMove);
-      win.addEventListener('pointerup', onEnd);
-      win.addEventListener('pointercancel', onEnd);
+      if (isTouchEvent) {
+        win.removeEventListener('contextmenu', cancelEvent, true);
+        win.removeEventListener('touchmove', cancelEvent);
+      }
     };
 
-    const swallowTouchEvent = (e: TouchEvent) => {
-      e.stopPropagation();
-    };
+    win.addEventListener('pointermove', onMove);
+    win.addEventListener('pointerup', onEnd);
+    win.addEventListener('pointercancel', onEnd);
+  };
 
-    handle.addEventListener('pointerdown', onPointerDown);
-    handle.addEventListener('touchstart', swallowTouchEvent);
+  const swallowTouchEvent = (e: TouchEvent) => {
+    e.stopPropagation();
+  };
 
-    return () => {
-      handle.removeEventListener('pointerdown', onPointerDown);
-      handle.removeEventListener('touchstart', swallowTouchEvent);
-    };
-  }, []);
+  return attachDragHandleListeners(handle, onPointerDown, swallowTouchEvent);
 }
 
 export function createHTMLDndHandlers(stateManager: StateManager) {
