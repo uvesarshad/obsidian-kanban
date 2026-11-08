@@ -1,1 +1,46 @@
-/* card-face — owned by the task that builds this feature */
+/* card-face — small badges under the title line in "summary" card display. */
+
+.kanban-plugin__item-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-block-start: 4px;
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+
+  &.is-search-match {
+    border-radius: var(--radius-s);
+    background-color: var(--text-highlight-bg);
+  }
+}
+
+.kanban-plugin__item-progress,
+.kanban-plugin__item-notes-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  line-height: 1;
+
+  .kanban-plugin__icon {
+    display: inline-flex;
+    align-items: center;
+
+    svg {
+      width: 12px;
+      height: 12px;
+    }
+  }
+}
+
+.kanban-plugin__item-progress {
+  padding: 2px 5px;
+  border-radius: var(--radius-s);
+  background-color: var(--background-modifier-hover);
+  font-variant-numeric: tabular-nums;
+
+  &.is-complete {
+    color: var(--color-green);
+    background-color: rgba(var(--color-green-rgb), 0.15);
+  }
+}

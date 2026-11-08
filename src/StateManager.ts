@@ -289,6 +289,7 @@ export class StateManager {
       'date-colors': this.getSettingRaw('date-colors', suppliedSettings) ?? [],
       'tag-action': this.getSettingRaw('tag-action', suppliedSettings) ?? 'obsidian',
       'card-click-action': this.getSettingRaw('card-click-action', suppliedSettings) ?? 'popup',
+      'card-face-mode': this.getSettingRaw('card-face-mode', suppliedSettings) ?? 'summary',
       'track-last-moved': this.getSettingRaw('track-last-moved', suppliedSettings) ?? false,
     };
   }

@@ -87,6 +87,13 @@ const en = {
     'Controls what happens when you click a card. In "popup" mode, edit inline from the card menu; in the other mode, double-click a card to edit it inline.',
   'Open the card popup': 'Open the card popup',
   'Do nothing (double-click to edit inline)': 'Do nothing (double-click to edit inline)',
+  'Card display': 'Card display',
+  'Summary shows only the first line of each card with small badges for its checklist and notes. Full shows the whole card.':
+    'Summary shows only the first line of each card with small badges for its checklist and notes. Full shows the whole card.',
+  'Summary (title and badges)': 'Summary (title and badges)',
+  'Full (show the whole card)': 'Full (show the whole card)',
+  '{done} of {total} checklist items done': '{done} of {total} checklist items done',
+  'Has notes': 'Has notes',
   'Record when a card was last moved': 'Record when a card was last moved',
   'When toggled, the date and time a card was last moved between lists is recorded.':
     'When toggled, the date and time a card was last moved between lists is recorded.',

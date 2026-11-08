@@ -22,8 +22,10 @@ import {
 import { KanbanContext, SearchContext } from '../context';
 import { c, useGetDateColorFn, useGetTagColorFn } from '../helpers';
 import { EditState, EditingState, Item, isEditing } from '../types';
+import { CardBadges } from './CardBadges';
 import { DateAndTime, RelativeDate } from './DateAndTime';
 import { InlineMetadata } from './InlineMetadata';
+import { getCardFace, normalizeCardFaceMode } from './cardFace';
 import {
   constructDatePicker,
   constructMenuDatePickerOnChange,
@@ -191,6 +193,27 @@ export const ItemContent = memo(function ItemContent({
   const { stateManager, filePath, boardModifiers } = useContext(KanbanContext);
   const getDateColor = useGetDateColorFn(stateManager);
   const titleRef = useRef<string | null>(null);
+  const faceMode = normalizeCardFaceMode(stateManager.useSetting('card-face-mode'));
+  const isSummary = faceMode === 'summary';
+  const { title, titleRaw, titleSearch } = item.data;
+
+  // Only the first line (plus badges) is drawn in summary mode. Deriving the
+  // markdown here means the renderer re-renders when the text or mode changes.
+  const face = useMemo(
+    () => (isSummary ? getCardFace(title, titleRaw) : null),
+    [isSummary, title, titleRaw]
+  );
+  const markdownString = face ? face.faceTitle : title;
+
+  // Search matches against the whole card, but summary mode hides the notes and
+  // checklist. Flag the badges when the match is only in the hidden part.
+  const query = searchQuery?.trim();
+  const hiddenSearchMatch =
+    !!face &&
+    !!query &&
+    !!titleSearch &&
+    titleSearch.includes(searchQuery) &&
+    !face.faceTitle.toLocaleLowerCase().includes(query.toLocaleLowerCase());
 
   useEffect(() => {
     if (editState === EditingState.complete) {
@@ -280,7 +303,7 @@ export const ItemContent = memo(function ItemContent({
         <MarkdownClonedPreviewRenderer
           entityId={item.id}
           className={c('item-markdown')}
-          markdownString={item.data.title}
+          markdownString={markdownString}
           searchQuery={searchQuery}
           onPointerUp={onCheckboxContainerClick}
         />
@@ -288,9 +311,16 @@ export const ItemContent = memo(function ItemContent({
         <MarkdownRenderer
           entityId={item.id}
           className={c('item-markdown')}
-          markdownString={item.data.title}
+          markdownString={markdownString}
           searchQuery={searchQuery}
           onPointerUp={onCheckboxContainerClick}
+        />
+      )}
+      {face && (
+        <CardBadges
+          checklist={face.checklist}
+          hasNotes={face.hasNotes}
+          hiddenSearchMatch={hiddenSearchMatch}
         />
       )}
       {showMetadata && (

@@ -56,6 +56,7 @@ export interface KanbanSettings {
   'archive-date-separator'?: string;
   'archive-with-date'?: boolean;
   'card-click-action'?: 'popup' | 'inline';
+  'card-face-mode'?: 'summary' | 'full';
   'compact-lanes'?: string[];
   'date-colors'?: DateColor[];
   'date-display-format'?: string;
@@ -108,6 +109,7 @@ export const settingKeyLookup: Set<keyof KanbanSettings> = new Set([
   'archive-date-separator',
   'archive-with-date',
   'card-click-action',
+  'card-face-mode',
   'compact-lanes',
   'date-colors',
   'date-display-format',
@@ -296,6 +298,29 @@ export class SettingsManager {
           this.applySettingsUpdate({
             'card-click-action': {
               $set: value as 'popup' | 'inline',
+            },
+          });
+        });
+      });
+
+    new Setting(contentEl)
+      .setName(t('Card display'))
+      .setDesc(
+        t(
+          'Summary shows only the first line of each card with small badges for its checklist and notes. Full shows the whole card.'
+        )
+      )
+      .addDropdown((dropdown) => {
+        dropdown.addOption('summary', t('Summary (title and badges)'));
+        dropdown.addOption('full', t('Full (show the whole card)'));
+
+        const [value, globalValue] = this.getSetting('card-face-mode', local);
+
+        dropdown.setValue((value as string) || (globalValue as string) || 'summary');
+        dropdown.onChange((value) => {
+          this.applySettingsUpdate({
+            'card-face-mode': {
+              $set: value as 'summary' | 'full',
             },
           });
         });
