@@ -220,14 +220,38 @@ describe('ListFormat.mdToBoard keeps card identity (integration)', () => {
     const cardsAfter = ['Top', ...cardsBefore.slice(0, 10), 'Edited', ...cardsBefore.slice(11)];
     const { second } = parseTwice(board({ Todo: cardsBefore }), board({ Todo: cardsAfter }));
     const fresh = new ListFormat(makeStateManager() as any).mdToBoard(board({ Todo: cardsAfter }));
-    // titleSearch/titleSearchRaw are left out: an externally edited card keeps a
-    // stale search string today (the diff skips those keys), which is unrelated to A10.
-    const strip = (items: any[]) =>
-      JSON.parse(
-        JSON.stringify(
-          items.map((i) => ({ ...i.data, titleSearch: undefined, titleSearchRaw: undefined }))
-        )
-      );
+    const strip = (items: any[]) => JSON.parse(JSON.stringify(items.map((i) => i.data)));
     expect(strip(itemsOf(second))).toEqual(strip(itemsOf(fresh)));
+  });
+
+  it('an externally edited card gets fresh search text (and only that card)', () => {
+    const cardsBefore = ['Alpha card', 'Beta card', 'Gamma card'];
+    const sm = makeStateManager() as any;
+    const format = new ListFormat(sm);
+    const first = format.mdToBoard(board({ Todo: cardsBefore }));
+    sm.state = first;
+    const second = format.mdToBoard(
+      board({ Todo: ['Alpha card', 'Beta renamed zebra', 'Gamma card'] })
+    );
+
+    const [a, b, c] = itemsOf(second);
+    expect(b.data.titleSearch).toContain('zebra');
+    expect(b.data.titleSearch).not.toContain('beta card');
+    expect(b.data.titleSearchRaw).toContain('zebra');
+    expect(a.data.titleSearch).toContain('alpha');
+    expect(c.data.titleSearch).toContain('gamma');
+    // untouched cards are the very same objects
+    expect(a).toBe(itemsOf(first)[0]);
+    expect(c).toBe(itemsOf(first)[2]);
+  });
+
+  it('search text follows an edit made in the card notes too', () => {
+    const sm = makeStateManager() as any;
+    const format = new ListFormat(sm);
+    const first = format.mdToBoard(board({ Todo: ['Task\n  old notes'] }));
+    sm.state = first;
+    const second = format.mdToBoard(board({ Todo: ['Task\n  quokka notes'] }));
+    expect(itemsOf(second)[0].data.titleSearch).toContain('quokka');
+    expect(itemsOf(second)[0].data.titleSearch).not.toContain('old notes');
   });
 });

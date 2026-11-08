@@ -61,4 +61,6 @@ Decisions and deviations:
 - Recurrence library stays bundled (called synchronously during parse).
 - Hotspot edits applied by Main: en.ts keys, lane `laneTitle` prop, style imports, table-view move stamping, prerender face text, late-render colour/search marks, preact bump, Czech `cs` language code.
 
-Known follow-ups (not in the task list): stale search text after an external edit (`titleSearchRaw` skipped by the diff); real rules-of-hooks violations hidden by lint downgrades in a few files (DragManager, Kanban, ItemContent, DragDropApp); nothing was run inside a real Obsidian.
+Fixed after close-out: stale search text after an external edit (the board diff skipped `titleSearchRaw`; now diffed, with regression tests).
+
+Known follow-ups (not in the task list): real rules-of-hooks violations hidden by lint downgrades in a few files (DragManager, Kanban, ItemContent, DragDropApp); nothing was run inside a real Obsidian.

@@ -22,8 +22,10 @@ const generatedKeys: Array<string | number> = [
   'id',
   'date',
   'time',
+  // `titleSearch` is rebuilt by hydration (it also holds linked-page metadata, so it
+  // never equals a fresh parse). `titleSearchRaw` is pure parse output and MUST be
+  // diffed, or an externally edited card keeps its old search text.
   'titleSearch',
-  'titleSearchRaw',
   'file',
 ];
 
