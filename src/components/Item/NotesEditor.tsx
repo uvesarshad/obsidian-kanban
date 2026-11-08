@@ -88,8 +88,8 @@ export function NotesEditor({ draft, onDone }: NotesEditorProps) {
       <div className={c('card-popup-section-header')}>
         <span>{t('Notes')}</span>
         <div className={c('card-popup-notes-modes')} role="group">
-          {modeButton('edit', t('Edit' as any))}
-          {modeButton('preview', t('Preview' as any))}
+          {modeButton('edit', t('Edit'))}
+          {modeButton('preview', t('Preview'))}
         </div>
       </div>
       <div className={classcat([c('card-popup-notes-edit'), { 'is-hidden': isPreview }])}>

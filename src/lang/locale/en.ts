@@ -3,6 +3,8 @@
 const en = {
   // Card popup
   'Open card': 'Open card',
+  Edit: 'Edit',
+  Preview: 'Preview',
   'Card title': 'Card title',
   Notes: 'Notes',
   'Add notes...': 'Add notes...',
