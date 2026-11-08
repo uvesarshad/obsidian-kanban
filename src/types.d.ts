@@ -235,3 +235,20 @@ interface AriaAttributes {
   /** Defines the human readable text alternative of aria-valuenow for a range widget. */
   'aria-valuetext'?: string | undefined;
 }
+
+/**
+ * `obsidian-daily-notes-interface` ships its own nested copy of the `obsidian` typings (1.5.x), which
+ * clashes with our `obsidian` typings (TFile, App, ...) and also provides the legacy global `app`.
+ * Only two functions are used, so declare them against our own typings. The runtime module is
+ * unchanged (it is bundled; `obsidian` itself is external).
+ */
+declare module 'obsidian-daily-notes-interface' {
+  export function getDailyNoteSettings(): { folder?: string; format?: string; template?: string };
+  export function getDateFromFile(
+    file: import('obsidian').TFile,
+    granularity: 'day' | 'week' | 'month' | 'quarter' | 'year'
+  ): import('moment').Moment | null;
+}
+
+/** Legacy global app reference, still provided at runtime by Obsidian (declared in obsidian 1.5.x typings only). */
+declare var app: import('obsidian').App;

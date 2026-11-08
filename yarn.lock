@@ -3871,6 +3871,11 @@ moment@2.29.4:
   resolved "https://registry.yarnpkg.com/moment/-/moment-2.29.4.tgz#3dbe052889fe7c1b2ed966fcb3a77328964ef108"
   integrity sha512-5LC9SOxjSc2HF6vO2CyuTDNivEdoz2IvyJJGj6X8DJ0eFyfszE0QiEd+iXmBvUP3WHxSjFH/vIsA0EN00cgr8w==
 
+moment@2.31.0:
+  version "2.31.0"
+  resolved "https://registry.yarnpkg.com/moment/-/moment-2.31.0.tgz#6e19184e8005a9dfc61c9351263d4d6ea2ace7aa"
+  integrity sha512-0acOTfMiWOheYS4eoWb80yYMb/JLvVv9SHbs2PehaDzfUG0Bw855SKyk0IKTnPGa5+U2bmi3W68l1+sGLX/pvw==
+
 monkey-around@^2.1.0:
   version "2.3.0"
   resolved "https://registry.yarnpkg.com/monkey-around/-/monkey-around-2.3.0.tgz#6a2320132496646ed38eaef7ddf9bfef98fd34c6"
@@ -4092,13 +4097,13 @@ obsidian-utils@^0.10.2:
     node-fetch "^2.6.1"
     which "^2.0.2"
 
-obsidian@^1.5.7-1:
-  version "1.5.7-1"
-  resolved "https://registry.yarnpkg.com/obsidian/-/obsidian-1.5.7-1.tgz#6e367f015f6a1b6b13204135434bbe3c04d4dfc3"
-  integrity sha512-T5ZRuQ1FnfXqEoakTTHVDYvzUEEoT8zSPnQCW31PVgYwG4D4tZCQfKHN2hTz1ifnCe8upvwa6mBTAP2WUA5Vng==
+obsidian@^1.14.4:
+  version "1.14.4"
+  resolved "https://registry.yarnpkg.com/obsidian/-/obsidian-1.14.4.tgz#e4d4c91df3184c6d8cd0ecccc0a6565c0ada99bb"
+  integrity sha512-Kyo+5t0wFW2On5irLOPrgtwWDnaJsvE9n/P1OVvdPytx+NqeHJXvxVqADNOqLp9bU1+I64B6i+dHb0fxR/ss3w==
   dependencies:
     "@types/codemirror" "5.60.8"
-    moment "2.29.4"
+    moment "2.31.0"
 
 obsidian@obsidianmd/obsidian-api#master:
   version "1.5.7"
