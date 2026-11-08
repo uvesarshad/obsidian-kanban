@@ -633,7 +633,7 @@ export default class KanbanPlugin extends Plugin {
     // --- Export cards to a note (start) ---
     this.addCommand({
       id: 'export-cards-to-note',
-      name: t('Export cards to a note' as any),
+      name: t('Export cards to a note'),
       checkCallback: (checking) => {
         const activeView = app.workspace.getActiveViewOfType(KanbanView);
 
@@ -652,10 +652,10 @@ export default class KanbanPlugin extends Plugin {
             timeTrigger: stateManager.getSetting('time-trigger'),
           },
           {
-            confirmTitle: t('Overwrite the existing note?' as any),
-            confirmButton: t('Overwrite' as any),
+            confirmTitle: t('Overwrite the existing note?'),
+            confirmButton: t('Overwrite'),
             cancelButton: t('Cancel'),
-            done: t('Cards exported' as any),
+            done: t('Cards exported'),
           }
         ).catch((e) => console.error(e));
       },
