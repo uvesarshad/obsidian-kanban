@@ -9,6 +9,7 @@ import {
   useRef,
   useState,
 } from 'preact/compat';
+import { StateUpdater } from 'preact/hooks';
 import { Droppable, useNestedEntityPath } from 'src/dnd/components/Droppable';
 import { DndManagerContext } from 'src/dnd/components/context';
 import { useDragHandle } from 'src/dnd/managers/DragManager';
@@ -18,16 +19,17 @@ import { KanbanContext, SearchContext } from '../context';
 import { c } from '../helpers';
 import { EditState, EditingState, Item, isEditing } from '../types';
 import { CardModal } from './CardModal';
-import {
-  getIgnoredClickSelector,
-  normalizeCardClickAction,
-  shouldOpenCardFromClick,
-} from './cardClick';
 import { ItemCheckbox } from './ItemCheckbox';
 import { ItemContent } from './ItemContent';
 import { useItemMenu } from './ItemMenu';
 import { ItemMenuButton } from './ItemMenuButton';
 import { ItemMetadata } from './MetadataTable';
+import {
+  decideCardClick,
+  decideCardDblClick,
+  getIgnoredClickSelector,
+  normalizeCardClickAction,
+} from './cardClick';
 import { getItemClassModifiers } from './helpers';
 
 export interface DraggableItemProps {
@@ -62,6 +64,12 @@ const ItemInner = memo(function ItemInner({
   const { stateManager, boardModifiers } = kanbanContext;
   const pointerStart = useRef<{ x: number; y: number } | null>(null);
   const [editState, setEditState] = useState<EditState>(EditingState.cancel);
+  // True while the running edit was started by a click in 'popup' mode: it edits
+  // only the card's name (first line). Every other way in edits the whole card.
+  const [nameOnly, setNameOnly] = useState(false);
+  // Timestamp of the click that started a name edit, to recognise the second
+  // click of a double-click.
+  const clickEditStamp = useRef<number | null>(null);
 
   const clickAction = normalizeCardClickAction(stateManager.useSetting('card-click-action'));
 
@@ -80,6 +88,8 @@ const ItemInner = memo(function ItemInner({
 
   useEffect(() => {
     if (item.data.forceEditMode) {
+      setNameOnly(false);
+      clickEditStamp.current = null;
       setEditState({ x: 0, y: 0 });
     }
   }, [item.data.forceEditMode]);
@@ -90,10 +100,17 @@ const ItemInner = memo(function ItemInner({
     new CardModal(stateManager.app, kanbanContext, item, path).open();
   }, [stateManager, kanbanContext, item, path]);
 
+  // Used by the card menu ("Edit card"): always edits the whole card.
+  const setEditStateFull = useCallback((state: StateUpdater<EditState>) => {
+    setNameOnly(false);
+    clickEditStamp.current = null;
+    setEditState(state);
+  }, []);
+
   const showItemMenu = useItemMenu({
     boardModifiers,
     item,
-    setEditState: setEditState,
+    setEditState: setEditStateFull,
     stateManager,
     path,
     openCard,
@@ -113,24 +130,44 @@ const ItemInner = memo(function ItemInner({
     [showItemMenu, editState]
   );
 
-  // Double-click edits inline only in 'inline' mode: in 'popup' mode the first
-  // click already opened the popup (inline editing is in the card menu).
+  // 'popup' mode: double-click opens the popup (and drops the name edit that the
+  // first click started). 'inline' mode: double-click edits the whole card.
   const onDoubleClick: JSX.MouseEventHandler<HTMLDivElement> = useCallback(
     (e) => {
-      if (clickAction !== 'inline' || isStatic) return;
-      setEditState({ x: e.clientX, y: e.clientY });
+      const target = e.target as HTMLElement;
+      const stamp = clickEditStamp.current;
+      const decision = decideCardDblClick({
+        mode: clickAction,
+        isStatic,
+        isEditing: isEditing(editState),
+        closest: (selector) => target.closest?.(selector),
+        ignoredSelector: ignoredClickSelector,
+        msSinceClickEdit: stamp === null ? null : e.timeStamp - stamp,
+      });
+
+      clickEditStamp.current = null;
+
+      if (decision === 'popup') {
+        // Nothing was typed in a double-click, so just drop the edit.
+        setEditState(EditingState.cancel);
+        openCard();
+      } else if (decision === 'inline-edit') {
+        setNameOnly(false);
+        setEditState({ x: e.clientX, y: e.clientY });
+      }
     },
-    [clickAction, isStatic, setEditState]
+    [clickAction, isStatic, editState, openCard]
   );
 
   const onPointerDown: JSX.PointerEventHandler<HTMLDivElement> = useCallback((e) => {
     pointerStart.current = { x: e.clientX, y: e.clientY };
   }, []);
 
+  // 'popup' mode: a single click edits the card's name, caret where clicked.
   const onClick: JSX.MouseEventHandler<HTMLDivElement> = useCallback(
     (e) => {
       const target = e.target as HTMLElement;
-      const open = shouldOpenCardFromClick({
+      const decision = decideCardClick({
         mode: clickAction,
         isStatic,
         isEditing: isEditing(editState),
@@ -142,9 +179,13 @@ const ItemInner = memo(function ItemInner({
         selection: (e.view ?? window).getSelection()?.toString(),
       });
 
-      if (open) openCard();
+      if (decision === 'edit') {
+        clickEditStamp.current = e.timeStamp;
+        setNameOnly(true);
+        setEditState({ x: e.clientX, y: e.clientY });
+      }
     },
-    [clickAction, isStatic, editState, openCard]
+    [clickAction, isStatic, editState]
   );
 
   const ignoreAttr = useMemo(() => {
@@ -180,6 +221,7 @@ const ItemInner = memo(function ItemInner({
           searchQuery={isMatch ? searchQuery : undefined}
           setEditState={setEditState}
           editState={editState}
+          nameOnly={nameOnly}
           isStatic={isStatic}
         />
         <ItemMenuButton editState={editState} setEditState={setEditState} showMenu={showItemMenu} />
