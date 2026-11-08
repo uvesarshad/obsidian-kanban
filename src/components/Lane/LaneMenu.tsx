@@ -10,8 +10,10 @@ import { anyToString } from '../Item/MetadataTable';
 import { KanbanContext } from '../context';
 import { c, generateInstanceId } from '../helpers';
 import { EditState, Lane, LaneSort, LaneTemplate } from '../types';
+import { LaneTemplateModal } from './LaneTemplateModal';
 import { isCompact, toggleCompactLane } from './compact';
 import { updateCompactLanes } from './compactSetting';
+import { getLaneTemplate, setLaneTemplate, updateLaneTemplates } from './laneTemplate';
 
 export type LaneAction = 'delete' | 'archive' | 'archive-items' | null;
 
@@ -69,7 +71,7 @@ export interface UseSettingsMenuParams {
 }
 
 export function useSettingsMenu({ setEditState, path, lane }: UseSettingsMenuParams) {
-  const { stateManager, boardModifiers } = useContext(KanbanContext);
+  const { stateManager, boardModifiers, view } = useContext(KanbanContext);
   const [confirmAction, setConfirmAction] = useState<LaneAction>(null);
   const compactLanes = stateManager.useSetting('compact-lanes');
   const laneIsCompact = isCompact(compactLanes, lane.data.title);
@@ -150,6 +152,18 @@ export function useSettingsMenu({ setEditState, path, lane }: UseSettingsMenuPar
           .onClick(() =>
             updateCompactLanes(stateManager, (list) => toggleCompactLane(list, lane.data.title))
           );
+      })
+      .addItem((item) => {
+        item
+          .setIcon('lucide-list-checks')
+          .setTitle(((t as any)('Card template…') as string) || 'Card template…')
+          .onClick(() => {
+            const title = lane.data.title;
+            const initial = getLaneTemplate(stateManager.getSetting('lane-card-templates'), title);
+            new LaneTemplateModal(view.app, title, initial, (text) =>
+              updateLaneTemplates(stateManager, (map) => setLaneTemplate(map, title, text))
+            ).open();
+          });
       })
       .addSeparator()
       .addItem((item) => {
@@ -352,7 +366,7 @@ export function useSettingsMenu({ setEditState, path, lane }: UseSettingsMenuPar
     }
 
     return menu;
-  }, [stateManager, setConfirmAction, path, lane, laneIsCompact]);
+  }, [stateManager, setConfirmAction, path, lane, laneIsCompact, view]);
 
   return {
     settingsMenu,

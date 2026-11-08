@@ -5,6 +5,7 @@ import { t } from 'src/lang/helpers';
 
 import { MarkdownEditor, allowNewLine } from '../Editor/MarkdownEditor';
 import { getDropAction } from '../Editor/helpers';
+import { applyLaneTemplate, getLaneTemplate } from '../Lane/laneTemplate';
 import { KanbanContext } from '../context';
 import { c } from '../helpers';
 import { EditState, EditingState, Item, isEditing } from '../types';
@@ -14,10 +15,19 @@ interface ItemFormProps {
   editState: EditState;
   setEditState: Dispatch<StateUpdater<EditState>>;
   hideButton?: boolean;
+  /** Title of the lane this form adds to; used to look up its card template. */
+  laneTitle?: string;
 }
 
-export function ItemForm({ addItems, editState, setEditState, hideButton }: ItemFormProps) {
+export function ItemForm({
+  addItems,
+  editState,
+  setEditState,
+  hideButton,
+  laneTitle,
+}: ItemFormProps) {
   const { stateManager } = useContext(KanbanContext);
+  const laneTemplates = stateManager.useSetting('lane-card-templates');
   const editorRef = useRef<EditorView>();
 
   const clear = () => setEditState(EditingState.cancel);
@@ -26,7 +36,8 @@ export function ItemForm({ addItems, editState, setEditState, hideButton }: Item
   });
 
   const createItem = (title: string) => {
-    addItems([stateManager.getNewItem(title, ' ')]);
+    const template = laneTitle === undefined ? '' : getLaneTemplate(laneTemplates, laneTitle);
+    addItems([stateManager.getNewItem(applyLaneTemplate(title, template), ' ')]);
     const cm = editorRef.current;
     if (cm) {
       cm.dispatch({
