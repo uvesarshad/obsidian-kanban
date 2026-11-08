@@ -170,7 +170,7 @@ export function useSettingsMenu({ setEditState, path, lane }: UseSettingsMenuPar
       .addItem((item) => {
         item
           .setIcon('lucide-palette')
-          .setTitle(t('Set color…' as any))
+          .setTitle(t('Set color…'))
           .onClick(() => {
             const title = lane.data.title;
             const initial = getLaneColor(stateManager.getSetting('lane-colors'), title);

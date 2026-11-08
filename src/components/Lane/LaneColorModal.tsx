@@ -38,7 +38,7 @@ export class LaneColorModal extends Modal {
     contentEl.empty();
     this.modalEl.addClass(c('lane-color-modal'));
 
-    this.titleEl.setText(t('Set color…' as any));
+    this.titleEl.setText(t('Set color…'));
 
     const grid = contentEl.createDiv({
       cls: c('lane-color-swatches'),
@@ -58,7 +58,11 @@ export class LaneColorModal extends Modal {
     for (const preset of LANE_COLOR_PRESETS) {
       const el = grid.createEl('button', {
         cls: c('lane-color-swatch'),
-        attr: { type: 'button', role: 'radio', 'aria-label': t(preset.name as any) },
+        attr: {
+          type: 'button',
+          role: 'radio',
+          'aria-label': t(preset.name as Parameters<typeof t>[0]),
+        },
       });
       el.style.setProperty('--swatch-color', preset.value);
       el.onclick = () => {
@@ -69,7 +73,7 @@ export class LaneColorModal extends Modal {
     }
 
     const custom = contentEl.createDiv({ cls: c('lane-color-custom') });
-    const label = custom.createEl('label', { text: t('Custom color' as any) });
+    const label = custom.createEl('label', { text: t('Custom color') });
     const picker = label.createEl('input', {
       cls: c('lane-color-input'),
       attr: { type: 'color' },
