@@ -13,16 +13,16 @@ import {
 } from 'obsidian';
 
 import { KanbanFormat, KanbanSettings, KanbanViewSettings, SettingsModal } from './Settings';
+import { getCardMarkdown } from './components/Item/cardFace';
 import { Kanban } from './components/Kanban';
 import { BasicMarkdownRenderer } from './components/MarkdownRenderer/MarkdownRenderer';
 import { c } from './components/helpers';
-import { Board } from './components/types';
+import { Board, Item } from './components/types';
 import { getParentWindow } from './dnd/util/getWindow';
 import { gotoNextDailyNote, gotoPrevDailyNote, hasFrontmatterKeyRaw } from './helpers';
-import { bindMarkdownEvents } from './helpers/renderMarkdown';
 import { DEFAULT_PRERENDER_BUDGET, selectPrerenderItems } from './helpers/prerenderBudget';
+import { bindMarkdownEvents } from './helpers/renderMarkdown';
 import { PromiseQueue, scheduleIdle } from './helpers/util';
-import { getCardMarkdown } from './components/Item/cardFace';
 import { t } from './lang/helpers';
 import KanbanPlugin from './main';
 import { frontmatterKey } from './parsers/common';
