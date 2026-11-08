@@ -191,6 +191,57 @@ const lang: Partial<Lang> = {
 
   // components/Editor/MarkdownEditor.tsx
   Submit: '提交',
+
+  // Fork additions (machine-translated; please review)
+  'Open card': '打开卡片',
+  Edit: '编辑',
+  Preview: '预览',
+  'Remove tag': '移除标签',
+  'Add assignee': '添加负责人',
+  'Previous card': '上一张卡片',
+  'Next card': '下一张卡片',
+  'Keep my version': '保留我的版本',
+  'Keep the other version': '保留另一个版本',
+  'Copy mine to clipboard': '将我的版本复制到剪贴板',
+  'This card changed while you were editing it.': '此卡片在你编辑时已被更改。',
+  'Choose which version to keep.': '请选择要保留的版本。',
+  'This card was removed while the popup was open. Your text was copied to the clipboard.':
+    '弹窗打开期间此卡片已被删除。你的文本已复制到剪贴板。',
+  'Your text was copied to the clipboard.': '你的文本已复制到剪贴板。',
+  'Could not copy to the clipboard. Your text:': '无法复制到剪贴板。你的文本：',
+  'Card template…': '卡片模板…',
+  'Lines after the first title line: notes and `- [ ]` checklist items':
+    '标题行之后的行：备注和 `- [ ]` 清单项',
+  Clear: '清除',
+  'Export cards to a note': '将卡片导出到笔记',
+  'Overwrite the existing note?': '是否覆盖现有笔记？',
+  Overwrite: '覆盖',
+  'Cards exported': '卡片已导出',
+  'Compact cards': '紧凑卡片',
+  'Expand cards': '展开卡片',
+  'List has reached its card limit': '列已达到卡片数量上限',
+  'List is over its card limit': '列已超出卡片数量上限',
+  'Card title': '卡片标题',
+  Notes: '备注',
+  'Add notes...': '添加备注...',
+  Checklist: '清单',
+  'Checklist item': '清单项',
+  'Add checklist item': '添加清单项',
+  'Clicking a card': '点击卡片',
+  'Controls what happens when you click a card. In "popup" mode, edit inline from the card menu; in the other mode, double-click a card to edit it inline.':
+    '控制点击卡片时的行为。在 "popup" 模式下，可从卡片菜单中就地编辑；在其他模式下，双击卡片即可就地编辑。',
+  'Open the card popup': '打开卡片弹窗',
+  'Do nothing (double-click to edit inline)': '不执行任何操作（双击可就地编辑）',
+  'Card display': '卡片显示',
+  'Summary shows only the first line of each card with small badges for its checklist and notes. Full shows the whole card.':
+    '摘要仅显示每张卡片的第一行，并以小徽章显示其清单和备注。完整模式显示整张卡片。',
+  'Summary (title and badges)': '摘要（标题和徽章）',
+  'Full (show the whole card)': '完整（显示整张卡片）',
+  '{done} of {total} checklist items done': '已完成 {done}/{total} 个清单项',
+  'Has notes': '有备注',
+  'Record when a card was last moved': '记录卡片最后移动的时间',
+  'When toggled, the date and time a card was last moved between lists is recorded.':
+    '开启后，将记录卡片最后一次在列之间移动的日期和时间。',
 };
 
 export default lang;
