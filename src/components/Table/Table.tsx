@@ -5,7 +5,6 @@ import {
   getSortedRowModel,
   useReactTable,
 } from '@tanstack/react-table';
-import classcat from 'classcat';
 import update from 'immutability-helper';
 import { useEffect, useMemo, useRef } from 'preact/compat';
 import { IntersectionObserverHandler } from 'src/dnd/managers/ScrollManager';
@@ -15,7 +14,9 @@ import { Icon } from '../Icon/Icon';
 import { IntersectionObserverContext } from '../context';
 import { c } from '../helpers';
 import { Board } from '../types';
+import { TableBody } from './TableBody';
 import { fuzzyAnyFilter, useTableColumns } from './helpers';
+import { buildColumnSizeVars, columnWidthStyle } from './sizing';
 
 function useIntersectionObserver() {
   const observerRef = useRef<IntersectionObserver>();
@@ -135,11 +136,13 @@ export function TableView({
   }, [tableState.columnSizing]);
 
   const tableWidth = table.getCenterTotalSize();
+  const visibleColumns = table.getVisibleLeafColumns();
   const tableStyle = useMemo(() => {
     return {
       width: tableWidth,
+      ...buildColumnSizeVars(visibleColumns),
     };
-  }, [tableWidth]);
+  }, [tableWidth, tableState.columnSizing, visibleColumns]);
 
   return (
     <div className={`markdown-rendered ${c('table-wrapper')}`} ref={bindObserver}>
@@ -155,7 +158,7 @@ export function TableView({
                       <div
                         className={c('table-cell-wrapper')}
                         style={{
-                          width: header.getSize(),
+                          width: columnWidthStyle(header.column.getIndex()),
                         }}
                       >
                         {header.isPlaceholder ? null : (
@@ -194,34 +197,11 @@ export function TableView({
               </tr>
             ))}
           </thead>
-          <tbody>
-            {table.getRowModel().rows.map((row) => (
-              <tr key={row.id}>
-                {row.getVisibleCells().map((cell) => {
-                  return (
-                    <td
-                      key={cell.id}
-                      className={classcat({
-                        'mod-has-icon': cell.column.id === 'lane',
-                        'mod-search-match': row.columnFiltersMeta[cell.column.id]
-                          ? (row.columnFiltersMeta[cell.column.id] as any).itemRank.passed
-                          : false,
-                      })}
-                    >
-                      <div
-                        className={c('table-cell-wrapper')}
-                        style={{
-                          width: cell.column.getSize(),
-                        }}
-                      >
-                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                      </div>
-                    </td>
-                  );
-                })}
-              </tr>
-            ))}
-          </tbody>
+          <TableBody
+            rows={table.getRowModel().rows}
+            columns={visibleColumns}
+            isResizing={!!tableState.columnSizingInfo.isResizingColumn}
+          />
         </table>
       </IntersectionObserverContext.Provider>
     </div>
