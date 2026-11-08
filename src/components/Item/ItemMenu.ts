@@ -29,6 +29,7 @@ interface UseItemMenuParams {
   path: Path;
   boardModifiers: BoardModifiers;
   stateManager: StateManager;
+  openCard?: () => void;
 }
 
 export function useItemMenu({
@@ -37,6 +38,7 @@ export function useItemMenu({
   path,
   boardModifiers,
   stateManager,
+  openCard,
 }: UseItemMenuParams) {
   return useCallback(
     (e: MouseEvent) => {
@@ -44,7 +46,15 @@ export function useItemMenu({
       const hasDate = !!item.data.metadata.date;
       const hasTime = !!item.data.metadata.time;
 
-      const menu = new Menu().addItem((i) => {
+      const menu = new Menu();
+
+      if (openCard) {
+        menu.addItem((i) => {
+          i.setIcon('lucide-maximize-2').setTitle(t('Open card')).onClick(openCard);
+        });
+      }
+
+      menu.addItem((i) => {
         i.setIcon('lucide-edit')
           .setTitle(t('Edit card'))
           .onClick(() => setEditState(coordinates));

@@ -1,6 +1,15 @@
 // English
 
 const en = {
+  // Card popup
+  'Open card': 'Open card',
+  'Card title': 'Card title',
+  Notes: 'Notes',
+  'Add notes...': 'Add notes...',
+  Checklist: 'Checklist',
+  'Checklist item': 'Checklist item',
+  'Add checklist item': 'Add checklist item',
+
   // main.ts
   'Open as kanban board': 'Open as kanban board',
   'Create new board': 'Create new board',
