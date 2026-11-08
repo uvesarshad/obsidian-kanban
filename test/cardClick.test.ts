@@ -6,7 +6,9 @@ import {
   DOUBLE_CLICK_WINDOW_MS,
   decideCardClick,
   decideCardDblClick,
+  getEditPopupSelector,
   getIgnoredClickSelector,
+  isClickOutsideCard,
   normalizeCardClickAction,
 } from '../src/components/Item/cardClick';
 
@@ -158,5 +160,40 @@ describe('decideCardDblClick', () => {
 
   it('does not restart an inline edit that is already running', () => {
     expect(decideCardDblClick(dbl({ mode: 'inline', isEditing: true }))).toBe('ignore');
+  });
+});
+
+describe('isClickOutsideCard', () => {
+  const selector = getEditPopupSelector((name) => `kb-${name}`);
+  const card = { contains: (node: unknown) => node === inside };
+  const inside = { closest: () => null as Element | null };
+  const outside = { closest: () => null as Element | null };
+  const inPopup = { closest: () => ({}) as Element };
+
+  it('finishes the edit for a press elsewhere', () => {
+    expect(isClickOutsideCard(outside, card, selector)).toBe(true);
+  });
+
+  it('keeps editing for a press inside the card', () => {
+    expect(isClickOutsideCard(inside, card, selector)).toBe(false);
+  });
+
+  it("keeps editing for a press in the editor's own pop-ups", () => {
+    expect(isClickOutsideCard(inPopup, card, selector)).toBe(false);
+  });
+
+  it('ignores presses with no element target', () => {
+    expect(isClickOutsideCard(null, card, selector)).toBe(false);
+  });
+
+  it('covers suggestions, pickers, menus and dialogs', () => {
+    for (const part of [
+      '.kb-ignore-click-outside',
+      '.suggestion-container',
+      '.menu',
+      '.modal-container',
+    ]) {
+      expect(selector).toContain(part);
+    }
   });
 });

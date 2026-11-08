@@ -4,7 +4,7 @@ This fork adds a card popup and a few board conveniences on top of the original 
 
 ## Card popup
 
-By default (setting **Clicking a card**) a single click edits the card's name in place and a double-click opens the popup. The other choice keeps the original behaviour (double-click edits the whole card; the popup is available from the card menu → **Open card**). The card menu always offers **Edit card** too.
+By default (setting **Clicking a card**) a single click edits the card's name in place and a double-click opens the popup. The other choice keeps the original behaviour (double-click edits the whole card; the popup is available from the card menu → **Open card**). The card menu always offers **Edit card** too. While a card is being edited on the board, clicking anywhere outside it finishes the edit and keeps the text (like Enter); Esc or the card's ✕ discards it.
 
 The popup shows the card as two things, both stored inside the card's own list item:
 

@@ -233,7 +233,8 @@ export const ItemContent = memo(function ItemContent({
 
   useEffect(() => {
     if (editState === EditingState.complete) {
-      if (titleRef.current !== null) {
+      // Clicking into a card and away again changes nothing, so writes nothing.
+      if (titleRef.current !== null && titleRef.current !== item.data.titleRaw) {
         boardModifiers.updateItem(path, stateManager.updateItemContent(item, titleRef.current));
       }
       titleRef.current = null;

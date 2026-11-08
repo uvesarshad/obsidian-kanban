@@ -103,3 +103,28 @@ export function decideCardDblClick(input: CardDblClickInput): 'popup' | 'inline-
 
   return 'popup';
 }
+
+/**
+ * Floating UI that belongs to the editor (link and date suggestions, pickers,
+ * the mobile toolbar, menus, dialogs). Clicking these must not end the edit.
+ */
+export function getEditPopupSelector(cls: (name: string) => string): string {
+  return [
+    `.${cls('ignore-click-outside')}`,
+    '.mobile-toolbar',
+    '.suggestion-container',
+    '.menu',
+    '.modal-container',
+  ].join(', ');
+}
+
+/** Whether pressing on `target` should finish the edit running inside `card`. */
+export function isClickOutsideCard(
+  target: Pick<Element, 'closest'> | null,
+  card: { contains: (node: any) => boolean },
+  popupSelector: string
+): boolean {
+  if (!target || typeof target.closest !== 'function') return false;
+  if (card.contains(target)) return false;
+  return !target.closest(popupSelector);
+}

@@ -27,7 +27,9 @@ import { ItemMetadata } from './MetadataTable';
 import {
   decideCardClick,
   decideCardDblClick,
+  getEditPopupSelector,
   getIgnoredClickSelector,
+  isClickOutsideCard,
   normalizeCardClickAction,
 } from './cardClick';
 import { getItemClassModifiers } from './helpers';
@@ -52,6 +54,7 @@ export interface ItemInnerProps {
 }
 
 const ignoredClickSelector = getIgnoredClickSelector(c);
+const editPopupSelector = getEditPopupSelector(c);
 
 const ItemInner = memo(function ItemInner({
   item,
@@ -63,6 +66,7 @@ const ItemInner = memo(function ItemInner({
   const kanbanContext = useContext(KanbanContext);
   const { stateManager, boardModifiers } = kanbanContext;
   const pointerStart = useRef<{ x: number; y: number } | null>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
   const [editState, setEditState] = useState<EditState>(EditingState.cancel);
   // True while the running edit was started by a click in 'popup' mode: it edits
   // only the card's name (first line). Every other way in edits the whole card.
@@ -85,6 +89,25 @@ const ItemInner = memo(function ItemInner({
       dndManager.dragManager.emitter.off('dragStart', handler);
     };
   }, [dndManager, editState]);
+
+  // Pressing anywhere outside the card finishes the edit and keeps the text,
+  // like Enter. Listens on the card's own document so popout windows work, and
+  // in the capture phase so nothing on the board can swallow the press.
+  const editing = isEditing(editState);
+  useEffect(() => {
+    const card = contentRef.current;
+    if (!editing || !card) return;
+
+    const doc = card.ownerDocument;
+    const onPressOutside = (e: PointerEvent) => {
+      if (isClickOutsideCard(e.target as Element, card, editPopupSelector)) {
+        setEditState(EditingState.complete);
+      }
+    };
+
+    doc.addEventListener('pointerdown', onPressOutside, true);
+    return () => doc.removeEventListener('pointerdown', onPressOutside, true);
+  }, [editing]);
 
   useEffect(() => {
     if (item.data.forceEditMode) {
@@ -200,6 +223,7 @@ const ItemInner = memo(function ItemInner({
 
   return (
     <div
+      ref={contentRef}
       // eslint-disable-next-line react/no-unknown-property
       onDblClick={onDoubleClick}
       onPointerDown={onPointerDown}
