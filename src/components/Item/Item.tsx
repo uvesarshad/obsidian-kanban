@@ -18,6 +18,11 @@ import { KanbanContext, SearchContext } from '../context';
 import { c } from '../helpers';
 import { EditState, EditingState, Item, isEditing } from '../types';
 import { CardModal } from './CardModal';
+import {
+  getIgnoredClickSelector,
+  normalizeCardClickAction,
+  shouldOpenCardFromClick,
+} from './cardClick';
 import { ItemCheckbox } from './ItemCheckbox';
 import { ItemContent } from './ItemContent';
 import { useItemMenu } from './ItemMenu';
@@ -44,6 +49,8 @@ export interface ItemInnerProps {
   searchQuery?: string;
 }
 
+const ignoredClickSelector = getIgnoredClickSelector(c);
+
 const ItemInner = memo(function ItemInner({
   item,
   shouldMarkItemsComplete,
@@ -55,6 +62,8 @@ const ItemInner = memo(function ItemInner({
   const { stateManager, boardModifiers } = kanbanContext;
   const pointerStart = useRef<{ x: number; y: number } | null>(null);
   const [editState, setEditState] = useState<EditState>(EditingState.cancel);
+
+  const clickAction = normalizeCardClickAction(stateManager.useSetting('card-click-action'));
 
   const dndManager = useContext(DndManagerContext);
 
@@ -104,9 +113,14 @@ const ItemInner = memo(function ItemInner({
     [showItemMenu, editState]
   );
 
+  // Double-click edits inline only in 'inline' mode: in 'popup' mode the first
+  // click already opened the popup (inline editing is in the card menu).
   const onDoubleClick: JSX.MouseEventHandler<HTMLDivElement> = useCallback(
-    (e) => setEditState({ x: e.clientX, y: e.clientY }),
-    [setEditState]
+    (e) => {
+      if (clickAction !== 'inline' || isStatic) return;
+      setEditState({ x: e.clientX, y: e.clientY });
+    },
+    [clickAction, isStatic, setEditState]
   );
 
   const onPointerDown: JSX.PointerEventHandler<HTMLDivElement> = useCallback((e) => {
@@ -115,28 +129,22 @@ const ItemInner = memo(function ItemInner({
 
   const onClick: JSX.MouseEventHandler<HTMLDivElement> = useCallback(
     (e) => {
-      if (isStatic || isEditing(editState)) return;
-
-      // Let links, tags, dates, checkboxes and buttons do their own thing.
       const target = e.target as HTMLElement;
-      if (
-        target.closest?.(
-          `a, button, input, .task-list-item-checkbox, .${c('item-metadata-date')}, .${c(
-            'item-metadata-time'
-          )}, .${c('item-postfix-button-wrapper')}`
-        )
-      ) {
-        return;
-      }
+      const open = shouldOpenCardFromClick({
+        mode: clickAction,
+        isStatic,
+        isEditing: isEditing(editState),
+        closest: (selector) => target.closest?.(selector),
+        ignoredSelector: ignoredClickSelector,
+        start: pointerStart.current,
+        end: { x: e.clientX, y: e.clientY },
+        // The window the click happened in (popout windows have their own selection).
+        selection: (e.view ?? window).getSelection()?.toString(),
+      });
 
-      // A drag or a text selection is not a click on the card.
-      const start = pointerStart.current;
-      if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 5) return;
-      if (window.getSelection()?.toString()) return;
-
-      openCard();
+      if (open) openCard();
     },
-    [isStatic, editState, openCard]
+    [clickAction, isStatic, editState, openCard]
   );
 
   const ignoreAttr = useMemo(() => {

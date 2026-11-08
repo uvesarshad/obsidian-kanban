@@ -60,8 +60,8 @@ const en = {
   'Shift + Enter': 'Shift + Enter',
   Enter: 'Enter',
   'Clicking a card': 'Clicking a card',
-  'Controls what happens when you click a card. Double-click always edits the card inline.':
-    'Controls what happens when you click a card. Double-click always edits the card inline.',
+  'Controls what happens when you click a card. In "popup" mode, edit inline from the card menu; in the other mode, double-click a card to edit it inline.':
+    'Controls what happens when you click a card. In "popup" mode, edit inline from the card menu; in the other mode, double-click a card to edit it inline.',
   'Open the card popup': 'Open the card popup',
   'Do nothing (double-click to edit inline)': 'Do nothing (double-click to edit inline)',
   'Record when a card was last moved': 'Record when a card was last moved',

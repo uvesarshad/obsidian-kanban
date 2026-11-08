@@ -282,7 +282,7 @@ export class SettingsManager {
       .setName(t('Clicking a card'))
       .setDesc(
         t(
-          'Controls what happens when you click a card. Double-click always edits the card inline.'
+          'Controls what happens when you click a card. In "popup" mode, edit inline from the card menu; in the other mode, double-click a card to edit it inline.'
         )
       )
       .addDropdown((dropdown) => {
