@@ -142,6 +142,59 @@ const lang: Partial<Lang> = {
   'Archive cards': 'Arquivar cartões',
   'Archive list': 'Arquivar lista',
   'Delete list': 'Excluir lista',
+
+  // Fork additions (machine-translated; please review)
+  'Open card': 'Abrir cartão',
+  Edit: 'Editar',
+  Preview: 'Visualizar',
+  'Remove tag': 'Remover tag',
+  'Add assignee': 'Adicionar responsável',
+  'Previous card': 'Cartão anterior',
+  'Next card': 'Próximo cartão',
+  'Keep my version': 'Manter minha versão',
+  'Keep the other version': 'Manter a outra versão',
+  'Copy mine to clipboard': 'Copiar a minha para a área de transferência',
+  'This card changed while you were editing it.':
+    'Este cartão foi alterado enquanto você o editava.',
+  'Choose which version to keep.': 'Escolha qual versão manter.',
+  'This card was removed while the popup was open. Your text was copied to the clipboard.':
+    'Este cartão foi removido enquanto o popup estava aberto. Seu texto foi copiado para a área de transferência.',
+  'Your text was copied to the clipboard.': 'Seu texto foi copiado para a área de transferência.',
+  'Could not copy to the clipboard. Your text:':
+    'Não foi possível copiar para a área de transferência. Seu texto:',
+  'Card template…': 'Modelo de cartão…',
+  'Lines after the first title line: notes and `- [ ]` checklist items':
+    'Linhas após a primeira linha de título: notas e itens de checklist `- [ ]`',
+  Clear: 'Limpar',
+  'Export cards to a note': 'Exportar cartões para uma nota',
+  'Overwrite the existing note?': 'Substituir a nota existente?',
+  Overwrite: 'Substituir',
+  'Cards exported': 'Cartões exportados',
+  'Compact cards': 'Compactar cartões',
+  'Expand cards': 'Expandir cartões',
+  'List has reached its card limit': 'A lista atingiu o limite de cartões',
+  'List is over its card limit': 'A lista excedeu o limite de cartões',
+  'Card title': 'Título do cartão',
+  Notes: 'Notas',
+  'Add notes...': 'Adicionar notas...',
+  Checklist: 'Checklist',
+  'Checklist item': 'Item da checklist',
+  'Add checklist item': 'Adicionar item à checklist',
+  'Clicking a card': 'Ao clicar em um cartão',
+  'Controls what happens when you click a card. In "popup" mode, edit inline from the card menu; in the other mode, double-click a card to edit it inline.':
+    'Controla o que acontece ao clicar em um cartão. No modo "popup", edite inline pelo menu do cartão; no outro modo, clique duas vezes em um cartão para editá-lo inline.',
+  'Open the card popup': 'Abrir o popup do cartão',
+  'Do nothing (double-click to edit inline)': 'Não fazer nada (clique duplo para editar inline)',
+  'Card display': 'Exibição do cartão',
+  'Summary shows only the first line of each card with small badges for its checklist and notes. Full shows the whole card.':
+    'O resumo mostra apenas a primeira linha de cada cartão, com pequenos selos para a checklist e as notas. O modo completo mostra o cartão inteiro.',
+  'Summary (title and badges)': 'Resumo (título e selos)',
+  'Full (show the whole card)': 'Completo (mostrar o cartão inteiro)',
+  '{done} of {total} checklist items done': '{done} de {total} itens da checklist concluídos',
+  'Has notes': 'Tem notas',
+  'Record when a card was last moved': 'Registrar quando um cartão foi movido pela última vez',
+  'When toggled, the date and time a card was last moved between lists is recorded.':
+    'Quando ativado, a data e a hora da última movimentação de um cartão entre listas são registradas.',
 };
 
 export default lang;

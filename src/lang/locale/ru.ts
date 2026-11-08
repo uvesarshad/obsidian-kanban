@@ -218,6 +218,60 @@ const lang: Partial<Lang> = {
 
   // components/Editor/MarkdownEditor.tsx
   Submit: 'Сохранить',
+
+  // Fork additions (machine-translated; please review)
+  'Open card': 'Открыть карточку',
+  Edit: 'Редактировать',
+  Preview: 'Предпросмотр',
+  'Remove tag': 'Удалить тег',
+  'Add assignee': 'Добавить исполнителя',
+  'Previous card': 'Предыдущая карточка',
+  'Next card': 'Следующая карточка',
+  'Keep my version': 'Оставить мою версию',
+  'Keep the other version': 'Оставить другую версию',
+  'Copy mine to clipboard': 'Скопировать мою в буфер обмена',
+  'This card changed while you were editing it.':
+    'Эта карточка изменилась, пока вы её редактировали.',
+  'Choose which version to keep.': 'Выберите, какую версию оставить.',
+  'This card was removed while the popup was open. Your text was copied to the clipboard.':
+    'Эта карточка была удалена, пока окно было открыто. Ваш текст скопирован в буфер обмена.',
+  'Your text was copied to the clipboard.': 'Ваш текст скопирован в буфер обмена.',
+  'Could not copy to the clipboard. Your text:':
+    'Не удалось скопировать в буфер обмена. Ваш текст:',
+  'Card template…': 'Шаблон карточки…',
+  'Lines after the first title line: notes and `- [ ]` checklist items':
+    'Строки после первой строки заголовка: заметки и пункты чек-листа `- [ ]`',
+  Clear: 'Очистить',
+  'Export cards to a note': 'Экспортировать карточки в заметку',
+  'Overwrite the existing note?': 'Перезаписать существующую заметку?',
+  Overwrite: 'Перезаписать',
+  'Cards exported': 'Карточки экспортированы',
+  'Compact cards': 'Компактные карточки',
+  'Expand cards': 'Развернуть карточки',
+  'List has reached its card limit': 'Список достиг лимита карточек',
+  'List is over its card limit': 'Список превысил лимит карточек',
+  'Card title': 'Заголовок карточки',
+  Notes: 'Заметки',
+  'Add notes...': 'Добавить заметки...',
+  Checklist: 'Чек-лист',
+  'Checklist item': 'Пункт чек-листа',
+  'Add checklist item': 'Добавить пункт чек-листа',
+  'Clicking a card': 'Клик по карточке',
+  'Controls what happens when you click a card. In "popup" mode, edit inline from the card menu; in the other mode, double-click a card to edit it inline.':
+    'Определяет, что происходит при клике на карточку. В режиме "popup" редактирование на месте доступно из меню карточки; в другом режиме для редактирования на месте дважды щёлкните карточку.',
+  'Open the card popup': 'Открывать окно карточки',
+  'Do nothing (double-click to edit inline)':
+    'Ничего не делать (двойной клик для редактирования на месте)',
+  'Card display': 'Отображение карточек',
+  'Summary shows only the first line of each card with small badges for its checklist and notes. Full shows the whole card.':
+    'Сводка показывает только первую строку каждой карточки с небольшими значками чек-листа и заметок. Полный режим показывает всю карточку.',
+  'Summary (title and badges)': 'Сводка (заголовок и значки)',
+  'Full (show the whole card)': 'Полный (показывать всю карточку)',
+  '{done} of {total} checklist items done': 'Выполнено пунктов чек-листа: {done} из {total}',
+  'Has notes': 'Есть заметки',
+  'Record when a card was last moved': 'Запоминать, когда карточка была перемещена в последний раз',
+  'When toggled, the date and time a card was last moved between lists is recorded.':
+    'Если включено, записываются дата и время последнего перемещения карточки между списками.',
 };
 
 export default lang;
