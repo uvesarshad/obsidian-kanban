@@ -5,6 +5,7 @@ import { StateManager } from 'src/StateManager';
 import { Board, Item } from 'src/components/types';
 
 import { diff, diffApply } from '../helpers/patch';
+import { BoardPieceCache } from './chunkedParse';
 import { BaseFormat } from './common';
 import {
   astToUnhydratedBoard,
@@ -27,6 +28,8 @@ const generatedKeys: Array<string | number> = [
 
 export class ListFormat implements BaseFormat {
   stateManager: StateManager;
+  /** Parsed pieces of this board's markdown, reused by the next parse. */
+  pieceCache = new BoardPieceCache();
 
   constructor(stateManager: StateManager) {
     this.stateManager = stateManager;
@@ -45,7 +48,7 @@ export class ListFormat implements BaseFormat {
   }
 
   mdToBoard(md: string) {
-    const { ast, settings, frontmatter } = parseMarkdown(this.stateManager, md);
+    const { ast, settings, frontmatter } = parseMarkdown(this.stateManager, md, this.pieceCache);
     const newBoard = astToUnhydratedBoard(this.stateManager, settings, frontmatter, ast, md);
     const { state } = this.stateManager;
     const dv = getAPI();
