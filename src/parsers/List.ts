@@ -1,8 +1,9 @@
 import { isPlainObject } from 'is-plain-object';
 import { TFile } from 'obsidian';
-import { getAPI } from 'obsidian-dataview';
 import { StateManager } from 'src/StateManager';
 import { Board, Item } from 'src/components/types';
+import { getAPI } from 'src/helpers/dataviewApi';
+import { alignBoards } from 'src/helpers/matchItems';
 
 import { diff, diffApply } from '../helpers/patch';
 import { BoardPieceCache } from './chunkedParse';
@@ -54,9 +55,13 @@ export class ListFormat implements BaseFormat {
     const dv = getAPI();
 
     if (!this.stateManager.hasError() && state) {
+      // Line cards up by identity first (A10), so an insertion near the top of a
+      // lane doesn't make every card below it look edited.
+      const aligned = alignBoards(state, newBoard);
+
       const ops = diff(
-        state,
-        newBoard,
+        aligned.old,
+        aligned.next,
         (path) => {
           return generatedKeys.includes(path.last());
         },
@@ -69,9 +74,9 @@ export class ListFormat implements BaseFormat {
         }
       );
 
-      const patchedBoard = diffApply(state, ops) as Board;
+      const patchedBoard = diffApply(aligned.old, ops) as Board;
 
-      return hydratePostOp(this.stateManager, patchedBoard, ops);
+      return aligned.restore(hydratePostOp(this.stateManager, patchedBoard, ops));
     }
 
     return hydrateBoard(this.stateManager, newBoard);
