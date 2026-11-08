@@ -4,6 +4,7 @@ import { JSX, memo, useCallback, useContext, useState } from 'preact/compat';
 import isEqual from 'react-fast-compare';
 import { ExplicitPathContext } from 'src/dnd/components/context';
 import { moveEntity } from 'src/dnd/util/data';
+import { stampLaneMove } from 'src/helpers/lastMoved';
 
 import { Icon } from '../Icon/Icon';
 import { DateAndTime, RelativeDate } from '../Item/DateAndTime';
@@ -141,7 +142,10 @@ export const LaneCell = memo(function LaneCell({ lane, path }: { lane: Lane; pat
                   if (lane === l) return;
                   stateManager.setState((boardData) => {
                     const target = boardData.children[i];
-                    return moveEntity(boardData, path, [i, target.children.length]);
+                    const destination = [i, target.children.length];
+                    return moveEntity(boardData, path, destination, (entity) =>
+                      stampLaneMove(stateManager, boardData, path, boardData, destination, entity)
+                    );
                   });
                 })
             );
