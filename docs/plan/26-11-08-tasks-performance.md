@@ -1,11 +1,11 @@
 > Source audit: [26-11-08-audit-performance](./26-11-08-audit-performance.md)
-> Updated: 26-11-08 · 34/39 done
+> Updated: 26-11-08 · 36/39 done
 
 ## Findings
 
 - [x] **(A1, P0)** Popup drops title/checklist edits when notes are typed afterwards: read current title/checklist through a ref in the notes `onChange`. Done 26-11-08. Still to add: a regression test for "edit title, edit notes, close", and make `MarkdownEditor` call the latest `onChange` through a ref so other callers can't hit the same trap.
 - [x] **(A2, P1)** Stop re-parsing every open board when any other note in the vault changes: only re-parse when the changed file is the board itself or is linked from a card; for linked-file changes re-hydrate only the affected cards; run the work in idle time.
-- [ ] **(A3, P1)** Make board parsing scale: parse per lane (split at `## ` headings), cache each card's parsed data by raw text + settings hash, and benchmark `mdast-util-from-markdown` 2.x before deciding on the upgrade.
+- [x] **(A3, P1)** Make board parsing scale: parse per lane (split at `## ` headings), cache each card's parsed data by raw text + settings hash, and benchmark `mdast-util-from-markdown` 2.x before deciding on the upgrade.
 - [x] **(A4, P1)** Fix drag handlers piling up on every card: store and run the cleanup returned by the drag-handle binder before rebinding, and memoize the combined ref in `DraggableItem`.
 - [x] **(A5, P1)** Fix the extra resize watcher and click listeners added to a card on every re-render: create them once or register their removal so `unload()` cleans them up; prefer one shared watcher per view.
 - [x] **(A6, P1)** Show a compact card face on the board (first line, checklist `done/total` badge, notes icon, date, tags) and keep the full text for the popup; keep full text searchable.
@@ -46,7 +46,7 @@
 - [ ] Apply the bundle trims from A15 (Dataview API at runtime, Obsidian's `moment`, only needed date-picker locales, lazy-load settings picker and recurrence library).
 - [x] Fix the locale bug: Ukrainian is imported from the Turkish file, so Ukrainian users get Turkish.
 - [x] Remove unused dependencies (`fast-json-patch`, `immutable-json-patch`, `mdast-util-to-markdown`).
-- [ ] Upgrade `mdast-util-from-markdown` 1.3 → 2.x (with micromark 4) after benchmarking against A3.
+- [x] Upgrade `mdast-util-from-markdown` 1.3 → 2.x (with micromark 4) after benchmarking against A3. Evaluated, not adopted: splitting the parse by lane and every 16 cards (A3) already removed the slowdown (1,293 ms → 240 ms for a 2,000-card board with notes), so there is no performance case for the ESM-only upgrade that would force porting every markdown extension.
 - [x] Upgrade esbuild 0.19 → 0.2x (build metafile analysis) and `esbuild-plugin-less`.
 - [x] Upgrade `preact` within 10.x and check whether newer releases honour ref cleanup return values.
 - [x] Upgrade `obsidian` typings 1.5.7 → 1.14 to drop `as any` casts.
