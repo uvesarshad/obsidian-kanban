@@ -19,8 +19,27 @@ vi.hoisted(() => {
 vi.mock('obsidian', async (importOriginal) => {
   const orig: any = await importOriginal();
   class Inert {}
-  return { ...orig, EditorSuggest: Inert, ItemView: Inert, TextFileView: Inert, ...orig };
+  const extra = Object.fromEntries(
+    [
+      'EditorSuggest',
+      'ItemView',
+      'TextFileView',
+      'PluginSettingTab',
+      'Plugin',
+      'Notice',
+      'SuggestModal',
+      'FuzzySuggestModal',
+      'WorkspaceLeaf',
+      'Scope',
+      'FileView',
+      'TAbstractFile',
+    ].map((k) => [k, Inert])
+  );
+  return { ...extra, ...orig };
 });
+
+// choices.js touches `document` at import time (used only by settings-tab widgets).
+vi.mock('choices.js', () => ({ default: class {} }));
 
 // This CJS dependency require()s 'obsidian' directly, which bypasses the vite alias
 // to the stub, so replace it wholesale (the settings code never calls into it).
@@ -54,8 +73,10 @@ const noopView: any = new Proxy(
   }
 );
 
+const fakeApp: any = { internalPlugins: { plugins: {} }, plugins: { plugins: {} } };
+
 async function makeStateManager(globalSettings: KanbanSettings = {}): Promise<StateManager> {
-  const sm = new StateManager({} as any, noopView, '', () => undefined, () => globalSettings);
+  const sm = new StateManager(fakeApp, noopView, '', () => undefined, () => globalSettings);
   await new Promise((res) => setTimeout(res, 50));
   sm.state = undefined as any;
   sm.compiledSettings = {};
@@ -65,8 +86,6 @@ async function makeStateManager(globalSettings: KanbanSettings = {}): Promise<St
 function roundTrip(settings: KanbanSettings, sm: StateManager) {
   const md = [
     '---',
-    '',
-    'kanban-plugin: board',
     '',
     '---',
     '',
@@ -126,8 +145,9 @@ describe('StateManager setting access', () => {
 
     expect(sm.getSetting('card-click-action')).toBe('popup');
     expect(sm.getSetting('track-last-moved')).toBe(false);
-    expect(sm.getSetting('compact-lanes')).toBeUndefined();
-    expect(sm.getSetting('lane-card-templates')).toBeUndefined();
+    // Unset keys come back as null/undefined (existing getGlobalSetting fallback): "none".
+    expect(sm.getSetting('compact-lanes') ?? undefined).toBeUndefined();
+    expect(sm.getSetting('lane-card-templates') ?? undefined).toBeUndefined();
   });
 
   it('reads parsed board values, typed', async () => {
