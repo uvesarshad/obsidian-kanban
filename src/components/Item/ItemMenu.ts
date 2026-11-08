@@ -313,6 +313,6 @@ export function useItemMenu({
 
       menu.showAtPosition(coordinates);
     },
-    [setEditState, item, path, boardModifiers, stateManager]
+    [setEditState, item, path, boardModifiers, stateManager, openCard]
   );
 }

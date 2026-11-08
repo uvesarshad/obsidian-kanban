@@ -111,7 +111,9 @@ function TagsField({ draft, title }: { draft: CardDraft; title: string }) {
         aria-label={t('Add tag')}
         autoCapitalize="off"
         autoCorrect="off"
-        spellCheck={false}
+        // Preact's types want the lowercase DOM attribute name.
+        // eslint-disable-next-line react/no-unknown-property
+        spellcheck={false}
         onInput={(e) => {
           setText((e.target as HTMLInputElement).value);
           setInvalid(false);
