@@ -10,7 +10,7 @@ import { CardPopup } from './CardPopup';
 import { ConflictChoice, ConflictModal } from './ConflictModal';
 import { CardDraft } from './cardDraft';
 import { CardLocation, findItem, getSiblings } from './cardLookup';
-import { parseCardParts } from './cardParts';
+import { parseCardBody } from './cardBody';
 import { decideSave } from './saveDecision';
 
 type Shortcut = 'save' | 'prev' | 'next';
@@ -88,7 +88,7 @@ export class CardModal extends Modal {
     this.item = item;
     this.path = path;
     this.originalRaw = item.data.titleRaw;
-    this.draft = new CardDraft(parseCardParts(item.data.titleRaw));
+    this.draft = new CardDraft(parseCardBody(item.data.titleRaw));
   }
 
   onOpen() {

@@ -1,80 +1,69 @@
-/* popup-notes — Edit/Preview toggle and rendered preview for the popup notes */
+/* popup-notes — the two live editors of the card popup: the one-line title and the notes.
+   Uses Obsidian CSS variables only, so it follows light/dark themes. */
 
 .kanban-plugin__card-popup {
-  .kanban-plugin__card-popup-notes-modes {
-    display: inline-flex;
-    gap: 2px;
-    padding: 2px;
-    border-radius: var(--radius-s);
-    background: var(--background-modifier-hover);
-    text-transform: none;
-    letter-spacing: normal;
-  }
+  /* The popup lives in a modal, outside .kanban-plugin, so the editor tweaks the board
+     applies to its own editors are repeated here. */
+  .markdown-source-view.mod-cm6 {
+    display: block;
+    font-size: var(--font-text-size, 1rem);
 
-  .kanban-plugin__card-popup-notes-mode {
-    height: auto;
-    padding: 1px var(--size-4-2);
-    border: none;
-    border-radius: calc(var(--radius-s) - 1px);
-    box-shadow: none;
-    background: transparent;
-    color: var(--text-muted);
-    font-size: var(--font-ui-smaller);
-    font-weight: var(--font-medium);
-    cursor: pointer;
-
-    &:hover {
-      color: var(--text-normal);
+    .cm-scroller {
+      overflow: visible;
     }
 
-    &.is-active {
-      background: var(--background-primary);
-      color: var(--text-normal);
-      box-shadow: 0 0 0 1px var(--background-modifier-border);
-    }
-
-    &:focus-visible {
-      box-shadow: 0 0 0 2px var(--background-modifier-border-focus);
+    .cm-content {
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
     }
   }
 
-  .kanban-plugin__card-popup-notes-edit.is-hidden,
-  .kanban-plugin__card-popup-notes-preview.is-hidden,
-  .kanban-plugin__card-popup-notes-preview .is-hidden {
+  /* The editors have their own Done affordance (the footer button). */
+  .kanban-plugin__item-submit-button {
     display: none;
   }
 
-  .kanban-plugin__card-popup-notes-preview {
-    min-height: 120px;
-    max-height: 40vh;
-    overflow-y: auto;
-    padding: var(--size-4-2) var(--size-4-3);
-    border: 1px solid var(--background-modifier-border);
+  .kanban-plugin__card-popup-title-wrapper {
+    padding: var(--size-2-2) var(--size-4-2);
+    border: 1px solid transparent;
     border-radius: var(--radius-s);
-    background: var(--background-primary);
-    color: var(--text-normal);
-    cursor: text;
 
-    /* Links, embeds and checkboxes keep their own pointer. */
-    a,
-    .task-list-item-checkbox,
-    .markdown-embed {
-      cursor: pointer;
+    &:hover {
+      border-color: var(--background-modifier-border);
     }
 
-    .kanban-plugin__card-popup-notes-markdown {
-      > .kanban-plugin__markdown-preview-view > :first-child {
-        margin-top: 0;
-      }
-
-      > .kanban-plugin__markdown-preview-view > :last-child {
-        margin-bottom: 0;
-      }
+    &:focus-within {
+      border-color: var(--background-modifier-border-focus);
+      background: var(--background-primary);
     }
   }
 
-  .kanban-plugin__card-popup-notes-placeholder {
-    color: var(--text-faint);
-    pointer-events: none;
+  .kanban-plugin__card-popup-title-editor {
+    .markdown-source-view.mod-cm6 {
+      font-size: var(--font-ui-large);
+      font-weight: var(--font-semibold);
+    }
+
+    .cm-content,
+    .cm-line {
+      font-size: inherit;
+      font-weight: inherit;
+    }
+
+    /* Single line: keep long titles readable by wrapping rather than scrolling sideways. */
+    .cm-line {
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .cm-placeholder {
+      color: var(--text-faint);
+      font-weight: var(--font-normal);
+    }
+  }
+
+  /* The notes editor is always mounted and always visible. */
+  .kanban-plugin__card-popup-notes {
+    cursor: text;
   }
 }
