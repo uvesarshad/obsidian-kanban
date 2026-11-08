@@ -10,6 +10,8 @@ import { anyToString } from '../Item/MetadataTable';
 import { KanbanContext } from '../context';
 import { c, generateInstanceId } from '../helpers';
 import { EditState, Lane, LaneSort, LaneTemplate } from '../types';
+import { isCompact, toggleCompactLane } from './compact';
+import { updateCompactLanes } from './compactSetting';
 
 export type LaneAction = 'delete' | 'archive' | 'archive-items' | null;
 
@@ -69,6 +71,8 @@ export interface UseSettingsMenuParams {
 export function useSettingsMenu({ setEditState, path, lane }: UseSettingsMenuParams) {
   const { stateManager, boardModifiers } = useContext(KanbanContext);
   const [confirmAction, setConfirmAction] = useState<LaneAction>(null);
+  const compactLanes = stateManager.useSetting('compact-lanes');
+  const laneIsCompact = isCompact(compactLanes, lane.data.title);
 
   const settingsMenu = useMemo(() => {
     const metadataSortOptions = new Set<string>();
@@ -137,6 +141,19 @@ export function useSettingsMenu({ setEditState, path, lane }: UseSettingsMenuPar
               },
             });
           });
+      })
+      .addSeparator()
+      .addItem((item) => {
+        item
+          .setIcon(laneIsCompact ? 'lucide-unfold-vertical' : 'lucide-fold-vertical')
+          .setTitle(
+            laneIsCompact
+              ? t('Expand cards' as any) || 'Expand cards'
+              : t('Compact cards' as any) || 'Compact cards'
+          )
+          .onClick(() =>
+            updateCompactLanes(stateManager, (list) => toggleCompactLane(list, lane.data.title))
+          );
       })
       .addSeparator()
       .addItem((item) => {
@@ -339,7 +356,7 @@ export function useSettingsMenu({ setEditState, path, lane }: UseSettingsMenuPar
     }
 
     return menu;
-  }, [stateManager, setConfirmAction, path, lane]);
+  }, [stateManager, setConfirmAction, path, lane, laneIsCompact]);
 
   return {
     settingsMenu,

@@ -2,12 +2,15 @@ import { EditorView, ViewUpdate } from '@codemirror/view';
 import classcat from 'classcat';
 import { Dispatch, StateUpdater, useCallback, useContext, useEffect, useRef } from 'preact/hooks';
 import { laneTitleWithMaxItems } from 'src/helpers';
+import { t } from 'src/lang/helpers';
 
 import { MarkdownEditor, allowNewLine } from '../Editor/MarkdownEditor';
+import { Icon } from '../Icon/Icon';
 import { MarkdownRenderer } from '../MarkdownRenderer/MarkdownRenderer';
 import { KanbanContext } from '../context';
 import { c } from '../helpers';
 import { EditState, EditingState, isEditing } from '../types';
+import { getWipState } from './wip';
 
 export interface LaneTitleProps {
   title: string;
@@ -32,15 +35,33 @@ export function LaneLimitCounter({
 
   if (hideCount || isEditing(editState)) return null;
 
+  const wip = getWipState(itemCount, maxItems);
+  // Never colour alone: the state also has an icon and a text label.
+  const wipLabel =
+    wip === 'over'
+      ? `${t('List is over its card limit' as any) || 'List is over its card limit'} (${itemCount}/${maxItems})`
+      : wip === 'full'
+        ? `${t('List has reached its card limit' as any) || 'List has reached its card limit'} (${itemCount}/${maxItems})`
+        : undefined;
+
   return (
     <div
       className={classcat([
         c('lane-title-count'),
         {
-          'wip-exceeded': maxItems && maxItems < itemCount,
+          'wip-exceeded': wip === 'over',
+          'wip-full': wip === 'full',
         },
       ])}
+      data-wip={wip === 'none' ? undefined : wip}
+      aria-label={wipLabel}
     >
+      {wip !== 'none' && (
+        <Icon
+          className={c('wip-icon')}
+          name={wip === 'over' ? 'lucide-alert-triangle' : 'lucide-alert-circle'}
+        />
+      )}
       {itemCount}
       {maxItems > 0 && (
         <>
