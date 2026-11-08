@@ -180,6 +180,57 @@ const lang: Partial<Lang> = {
   // components/helpers/renderMarkdown.ts
   'Unable to find': '見つかりません',
   'Open in default app': 'デフォルトアプリで開く',
+
+  // Fork additions (machine-translated; please review)
+  'Open card': 'カードを開く',
+  'Edit': '編集',
+  'Preview': 'プレビュー',
+  'Remove tag': 'タグを削除',
+  'Add assignee': '担当者を追加',
+  'Previous card': '前のカード',
+  'Next card': '次のカード',
+  'Keep my version': '自分のバージョンを保持',
+  'Keep the other version': '相手のバージョンを保持',
+  'Copy mine to clipboard': '自分のバージョンをクリップボードにコピー',
+  'This card changed while you were editing it.': '編集中にこのカードが変更されました。',
+  'Choose which version to keep.': '保持するバージョンを選択してください。',
+  'This card was removed while the popup was open. Your text was copied to the clipboard.':
+    'ポップアップを開いている間にこのカードが削除されました。入力したテキストはクリップボードにコピーされました。',
+  'Your text was copied to the clipboard.': '入力したテキストをクリップボードにコピーしました。',
+  'Could not copy to the clipboard. Your text:': 'クリップボードにコピーできませんでした。入力したテキスト:',
+  'Card template…': 'カードテンプレート…',
+  'Lines after the first title line: notes and `- [ ]` checklist items':
+    '1行目のタイトル以降の行: ノートと `- [ ]` チェックリスト項目',
+  'Clear': 'クリア',
+  'Export cards to a note': 'カードをノートにエクスポート',
+  'Overwrite the existing note?': '既存のノートを上書きしますか?',
+  'Overwrite': '上書き',
+  'Cards exported': 'カードをエクスポートしました',
+  'Compact cards': 'カードをコンパクト表示',
+  'Expand cards': 'カードを展開',
+  'List has reached its card limit': 'リストがカード数の上限に達しました',
+  'List is over its card limit': 'リストがカード数の上限を超えています',
+  'Card title': 'カードタイトル',
+  'Notes': 'ノート',
+  'Add notes...': 'ノートを追加...',
+  'Checklist': 'チェックリスト',
+  'Checklist item': 'チェックリスト項目',
+  'Add checklist item': 'チェックリスト項目を追加',
+  'Clicking a card': 'カードのクリック動作',
+  'Controls what happens when you click a card. In "popup" mode, edit inline from the card menu; in the other mode, double-click a card to edit it inline.':
+    'カードをクリックしたときの動作を設定します。「ポップアップ」モードではカードメニューからインライン編集し、もう一方のモードではカードをダブルクリックしてインライン編集します。',
+  'Open the card popup': 'カードのポップアップを開く',
+  'Do nothing (double-click to edit inline)': '何もしない (ダブルクリックでインライン編集)',
+  'Card display': 'カードの表示',
+  'Summary shows only the first line of each card with small badges for its checklist and notes. Full shows the whole card.':
+    'サマリーでは各カードの1行目のみを表示し、チェックリストとノートの小さなバッジを付けます。フルではカード全体を表示します。',
+  'Summary (title and badges)': 'サマリー (タイトルとバッジ)',
+  'Full (show the whole card)': 'フル (カード全体を表示)',
+  '{done} of {total} checklist items done': 'チェックリスト項目 {done}/{total} 完了',
+  'Has notes': 'ノートあり',
+  'Record when a card was last moved': 'カードを最後に移動した日時を記録',
+  'When toggled, the date and time a card was last moved between lists is recorded.':
+    'オンにすると、カードを最後にリスト間で移動した日付と時間を記録します。',
 };
 
 export default lang;

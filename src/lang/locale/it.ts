@@ -130,6 +130,59 @@ const lang: Partial<Lang> = {
   'Archive cards': 'Archivia schede',
   'Archive list': 'Archivia lista',
   'Delete list': 'Cancella lista',
+
+  // Fork additions (machine-translated; please review)
+  'Open card': 'Apri scheda',
+  'Edit': 'Modifica',
+  'Preview': 'Anteprima',
+  'Remove tag': 'Rimuovi tag',
+  'Add assignee': 'Aggiungi assegnatario',
+  'Previous card': 'Scheda precedente',
+  'Next card': 'Scheda successiva',
+  'Keep my version': 'Mantieni la mia versione',
+  'Keep the other version': "Mantieni l'altra versione",
+  'Copy mine to clipboard': 'Copia la mia negli appunti',
+  'This card changed while you were editing it.':
+    'Questa scheda è stata modificata mentre la stavi modificando.',
+  'Choose which version to keep.': 'Scegli quale versione mantenere.',
+  'This card was removed while the popup was open. Your text was copied to the clipboard.':
+    'Questa scheda è stata rimossa mentre il popup era aperto. Il tuo testo è stato copiato negli appunti.',
+  'Your text was copied to the clipboard.': 'Il tuo testo è stato copiato negli appunti.',
+  'Could not copy to the clipboard. Your text:': 'Impossibile copiare negli appunti. Il tuo testo:',
+  'Card template…': 'Modello di scheda…',
+  'Lines after the first title line: notes and `- [ ]` checklist items':
+    'Righe dopo la prima riga del titolo: note ed elementi della checklist `- [ ]`',
+  'Clear': 'Cancella',
+  'Export cards to a note': 'Esporta schede in una nota',
+  'Overwrite the existing note?': 'Sovrascrivere la nota esistente?',
+  'Overwrite': 'Sovrascrivi',
+  'Cards exported': 'Schede esportate',
+  'Compact cards': 'Schede compatte',
+  'Expand cards': 'Espandi schede',
+  'List has reached its card limit': 'La lista ha raggiunto il limite di schede',
+  'List is over its card limit': 'La lista ha superato il limite di schede',
+  'Card title': 'Titolo della scheda',
+  'Notes': 'Note',
+  'Add notes...': 'Aggiungi note...',
+  'Checklist': 'Checklist',
+  'Checklist item': 'Elemento della checklist',
+  'Add checklist item': 'Aggiungi elemento alla checklist',
+  'Clicking a card': 'Clic su una scheda',
+  'Controls what happens when you click a card. In "popup" mode, edit inline from the card menu; in the other mode, double-click a card to edit it inline.':
+    "Controlla cosa succede quando fai clic su una scheda. Nella modalità \"popup\", modifica in linea dal menu della scheda; nell'altra modalità, fai doppio clic su una scheda per modificarla in linea.",
+  'Open the card popup': 'Apri il popup della scheda',
+  'Do nothing (double-click to edit inline)':
+    'Non fare nulla (doppio clic per modificare in linea)',
+  'Card display': 'Visualizzazione schede',
+  'Summary shows only the first line of each card with small badges for its checklist and notes. Full shows the whole card.':
+    "Il riepilogo mostra solo la prima riga di ogni scheda con piccoli badge per checklist e note. La modalità completa mostra l'intera scheda.",
+  'Summary (title and badges)': 'Riepilogo (titolo e badge)',
+  'Full (show the whole card)': "Completa (mostra l'intera scheda)",
+  '{done} of {total} checklist items done': '{done} di {total} elementi della checklist completati',
+  'Has notes': 'Ha note',
+  'Record when a card was last moved': 'Registra quando una scheda è stata spostata per ultima',
+  'When toggled, the date and time a card was last moved between lists is recorded.':
+    "Se attivo, vengono registrate la data e l'ora dell'ultimo spostamento di una scheda tra le liste.",
 };
 
 export default lang;

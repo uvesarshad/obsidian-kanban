@@ -218,6 +218,57 @@ const lang: Partial<Lang> = {
 
   // components/Editor/MarkdownEditor.tsx
   Submit: '확인',
+
+  // Fork additions (machine-translated; please review)
+  'Open card': '카드 열기',
+  'Edit': '수정',
+  'Preview': '미리보기',
+  'Remove tag': '태그 제거',
+  'Add assignee': '담당자 추가',
+  'Previous card': '이전 카드',
+  'Next card': '다음 카드',
+  'Keep my version': '내 버전 유지',
+  'Keep the other version': '다른 버전 유지',
+  'Copy mine to clipboard': '내 버전을 클립보드에 복사',
+  'This card changed while you were editing it.': '편집하는 동안 이 카드가 변경되었습니다.',
+  'Choose which version to keep.': '유지할 버전을 선택하세요.',
+  'This card was removed while the popup was open. Your text was copied to the clipboard.':
+    '팝업이 열려 있는 동안 이 카드가 삭제되었습니다. 입력한 텍스트가 클립보드에 복사되었습니다.',
+  'Your text was copied to the clipboard.': '입력한 텍스트가 클립보드에 복사되었습니다.',
+  'Could not copy to the clipboard. Your text:': '클립보드에 복사할 수 없습니다. 입력한 텍스트:',
+  'Card template…': '카드 템플릿…',
+  'Lines after the first title line: notes and `- [ ]` checklist items':
+    '첫 번째 제목 줄 이후의 줄: 노트와 `- [ ]` 체크리스트 항목',
+  'Clear': '지우기',
+  'Export cards to a note': '카드를 노트로 내보내기',
+  'Overwrite the existing note?': '기존 노트를 덮어쓰시겠습니까?',
+  'Overwrite': '덮어쓰기',
+  'Cards exported': '카드를 내보냈습니다',
+  'Compact cards': '카드 간략히 보기',
+  'Expand cards': '카드 펼치기',
+  'List has reached its card limit': '목록이 카드 수 제한에 도달했습니다',
+  'List is over its card limit': '목록이 카드 수 제한을 초과했습니다',
+  'Card title': '카드 제목',
+  'Notes': '노트',
+  'Add notes...': '노트 추가...',
+  'Checklist': '체크리스트',
+  'Checklist item': '체크리스트 항목',
+  'Add checklist item': '체크리스트 항목 추가',
+  'Clicking a card': '카드 클릭',
+  'Controls what happens when you click a card. In "popup" mode, edit inline from the card menu; in the other mode, double-click a card to edit it inline.':
+    '카드를 클릭할 때 동작을 설정합니다. "팝업" 모드에서는 카드 메뉴에서 바로 편집하고, 다른 모드에서는 카드를 더블 클릭하여 바로 편집합니다.',
+  'Open the card popup': '카드 팝업 열기',
+  'Do nothing (double-click to edit inline)': '아무 동작 안 함 (더블 클릭하여 바로 편집)',
+  'Card display': '카드 표시',
+  'Summary shows only the first line of each card with small badges for its checklist and notes. Full shows the whole card.':
+    '요약은 각 카드의 첫 줄만 표시하고 체크리스트와 노트에 대한 작은 배지를 보여줍니다. 전체는 카드 전체를 표시합니다.',
+  'Summary (title and badges)': '요약 (제목과 배지)',
+  'Full (show the whole card)': '전체 (카드 전체 표시)',
+  '{done} of {total} checklist items done': '체크리스트 항목 {total}개 중 {done}개 완료',
+  'Has notes': '노트 있음',
+  'Record when a card was last moved': '카드를 마지막으로 이동한 시간 기록',
+  'When toggled, the date and time a card was last moved between lists is recorded.':
+    '켜면 카드를 마지막으로 목록 간에 이동한 날짜와 시간이 기록됩니다.',
 };
 
 export default lang;
