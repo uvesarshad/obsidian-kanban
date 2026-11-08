@@ -258,6 +258,8 @@ export class StateManager {
       'tag-sort': this.getSettingRaw('tag-sort', suppliedSettings) ?? [],
       'date-colors': this.getSettingRaw('date-colors', suppliedSettings) ?? [],
       'tag-action': this.getSettingRaw('tag-action', suppliedSettings) ?? 'obsidian',
+      'card-click-action': this.getSettingRaw('card-click-action', suppliedSettings) ?? 'popup',
+      'track-last-moved': this.getSettingRaw('track-last-moved', suppliedSettings) ?? false,
     };
   }
 

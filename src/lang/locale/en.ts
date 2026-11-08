@@ -48,6 +48,14 @@ const en = {
     'Select whether Enter or Shift+Enter creates a new line. The opposite of what you choose will create and complete editing of cards and lists.',
   'Shift + Enter': 'Shift + Enter',
   Enter: 'Enter',
+  'Clicking a card': 'Clicking a card',
+  'Controls what happens when you click a card. Double-click always edits the card inline.':
+    'Controls what happens when you click a card. Double-click always edits the card inline.',
+  'Open the card popup': 'Open the card popup',
+  'Do nothing (double-click to edit inline)': 'Do nothing (double-click to edit inline)',
+  'Record when a card was last moved': 'Record when a card was last moved',
+  'When toggled, the date and time a card was last moved between lists is recorded.':
+    'When toggled, the date and time a card was last moved between lists is recorded.',
   'Prepend / append new cards': 'Prepend / append new cards',
   'This setting controls whether new cards are added to the beginning or end of the list.':
     'This setting controls whether new cards are added to the beginning or end of the list.',

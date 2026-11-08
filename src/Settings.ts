@@ -55,6 +55,8 @@ export interface KanbanSettings {
   'archive-date-format'?: string;
   'archive-date-separator'?: string;
   'archive-with-date'?: boolean;
+  'card-click-action'?: 'popup' | 'inline';
+  'compact-lanes'?: string[];
   'date-colors'?: DateColor[];
   'date-display-format'?: string;
   'date-format'?: string;
@@ -64,6 +66,7 @@ export interface KanbanSettings {
   'full-list-lane-width'?: boolean;
   'hide-card-count'?: boolean;
   'inline-metadata-position'?: 'body' | 'footer' | 'metadata-table';
+  'lane-card-templates'?: Record<string, string>;
   'lane-width'?: number;
   'link-date-to-daily-note'?: boolean;
   'list-collapse'?: boolean[];
@@ -90,6 +93,7 @@ export interface KanbanSettings {
   'tag-sort'?: TagSort[];
   'time-format'?: string;
   'time-trigger'?: string;
+  'track-last-moved'?: boolean;
 }
 
 export interface KanbanViewSettings {
@@ -103,6 +107,8 @@ export const settingKeyLookup: Set<keyof KanbanSettings> = new Set([
   'archive-date-format',
   'archive-date-separator',
   'archive-with-date',
+  'card-click-action',
+  'compact-lanes',
   'date-colors',
   'date-display-format',
   'date-format',
@@ -112,6 +118,7 @@ export const settingKeyLookup: Set<keyof KanbanSettings> = new Set([
   'full-list-lane-width',
   'hide-card-count',
   'inline-metadata-position',
+  'lane-card-templates',
   'lane-width',
   'link-date-to-daily-note',
   'list-collapse',
@@ -138,6 +145,7 @@ export const settingKeyLookup: Set<keyof KanbanSettings> = new Set([
   'tag-sort',
   'time-format',
   'time-trigger',
+  'track-last-moved',
 ]);
 
 export type SettingRetriever = <K extends keyof KanbanSettings>(
@@ -268,6 +276,71 @@ export class SettingsManager {
             },
           });
         });
+      });
+
+    new Setting(contentEl)
+      .setName(t('Clicking a card'))
+      .setDesc(
+        t(
+          'Controls what happens when you click a card. Double-click always edits the card inline.'
+        )
+      )
+      .addDropdown((dropdown) => {
+        dropdown.addOption('popup', t('Open the card popup'));
+        dropdown.addOption('inline', t('Do nothing (double-click to edit inline)'));
+
+        const [value, globalValue] = this.getSetting('card-click-action', local);
+
+        dropdown.setValue((value as string) || (globalValue as string) || 'popup');
+        dropdown.onChange((value) => {
+          this.applySettingsUpdate({
+            'card-click-action': {
+              $set: value as 'popup' | 'inline',
+            },
+          });
+        });
+      });
+
+    new Setting(contentEl)
+      .setName(t('Record when a card was last moved'))
+      .setDesc(
+        t('When toggled, the date and time a card was last moved between lists is recorded.')
+      )
+      .then((setting) => {
+        let toggleComponent: ToggleComponent;
+
+        setting
+          .addToggle((toggle) => {
+            toggleComponent = toggle;
+
+            const [value, globalValue] = this.getSetting('track-last-moved', local);
+
+            if (value !== undefined) {
+              toggle.setValue(value as boolean);
+            } else if (globalValue !== undefined) {
+              toggle.setValue(globalValue as boolean);
+            }
+
+            toggle.onChange((newValue) => {
+              this.applySettingsUpdate({
+                'track-last-moved': {
+                  $set: newValue,
+                },
+              });
+            });
+          })
+          .addExtraButton((b) => {
+            b.setIcon('lucide-rotate-ccw')
+              .setTooltip(t('Reset to default'))
+              .onClick(() => {
+                const [, globalValue] = this.getSetting('track-last-moved', local);
+                toggleComponent.setValue(!!globalValue);
+
+                this.applySettingsUpdate({
+                  $unset: ['track-last-moved'],
+                });
+              });
+          });
       });
 
     new Setting(contentEl)
