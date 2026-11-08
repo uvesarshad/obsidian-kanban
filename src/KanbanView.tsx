@@ -20,13 +20,41 @@ import { Board } from './components/types';
 import { getParentWindow } from './dnd/util/getWindow';
 import { gotoNextDailyNote, gotoPrevDailyNote, hasFrontmatterKeyRaw } from './helpers';
 import { bindMarkdownEvents } from './helpers/renderMarkdown';
-import { PromiseQueue } from './helpers/util';
+import { DEFAULT_PRERENDER_BUDGET, selectPrerenderItems } from './helpers/prerenderBudget';
+import { PromiseQueue, scheduleIdle } from './helpers/util';
 import { t } from './lang/helpers';
 import KanbanPlugin from './main';
 import { frontmatterKey } from './parsers/common';
 
 export const kanbanViewType = 'kanban';
 export const kanbanIcon = 'lucide-trello';
+
+/**
+ * A card renderer that does not render until it is first shown (or until the
+ * idle-time pass reaches it). It is a normal child component, so unloading and
+ * cache validation work as for any other renderer.
+ */
+class LazyMarkdownRenderer extends BasicMarkdownRenderer {
+  activated = false;
+
+  onload() {
+    if (this.activated) super.onload();
+  }
+
+  activate() {
+    if (this.activated) return;
+    this.activated = true;
+    if ((this as any)._loaded) this.render();
+  }
+
+  show() {
+    super.show();
+    this.activate();
+  }
+}
+
+// Cards pre-rendered per idle callback, after the board is shown.
+const IDLE_BATCH = 3;
 
 export class KanbanView extends TextFileView implements HoverParent {
   plugin: KanbanPlugin;
@@ -36,6 +64,7 @@ export class KanbanView extends TextFileView implements HoverParent {
 
   previewCache: Map<string, BasicMarkdownRenderer>;
   previewQueue: PromiseQueue;
+  cancelIdlePrerender?: () => void;
 
   activeEditor: any;
   viewSettings: KanbanViewSettings = {};
@@ -77,16 +106,39 @@ export class KanbanView extends TextFileView implements HoverParent {
   }
 
   async prerender(board: Board) {
-    board.children.forEach((lane) => {
-      lane.children.forEach((item) => {
-        if (this.previewCache.has(item.id)) return;
+    this.stopIdlePrerender();
 
-        this.previewQueue.add(async () => {
-          const preview = this.addChild(new BasicMarkdownRenderer(this, item.data.title));
+    // Render only the cards likely to be on screen before showing the board.
+    // The rest are cached as lazy renderers: they render when first shown, or
+    // in idle time once the board is up. Small boards render everything here.
+    const collapsed =
+      this.viewSettings['list-collapse'] ?? board.data.settings?.['list-collapse'] ?? [];
+    const { eager, lazy } = selectPrerenderItems(board, DEFAULT_PRERENDER_BUDGET, collapsed);
+
+    eager.forEach((item) => {
+      const cached = this.previewCache.get(item.id);
+      if (cached && !(cached instanceof LazyMarkdownRenderer)) return;
+
+      this.previewQueue.add(async () => {
+        let preview: BasicMarkdownRenderer = cached;
+        if (cached instanceof LazyMarkdownRenderer) {
+          cached.activate();
+        } else {
+          preview = this.addChild(new BasicMarkdownRenderer(this, item.data.title));
           this.previewCache.set(item.id, preview);
-          await preview.renderCapability.promise;
-        });
+        }
+        await preview.renderCapability.promise;
       });
+    });
+
+    const deferred: LazyMarkdownRenderer[] = [];
+    lazy.forEach((item) => {
+      let preview = this.previewCache.get(item.id);
+      if (!preview) {
+        preview = this.addChild(new LazyMarkdownRenderer(this, item.data.title));
+        this.previewCache.set(item.id, preview);
+      }
+      if (preview instanceof LazyMarkdownRenderer && !preview.activated) deferred.push(preview);
     });
 
     if (this.previewQueue.isRunning) {
@@ -96,6 +148,39 @@ export class KanbanView extends TextFileView implements HoverParent {
     }
 
     this.initHeaderButtons();
+    this.startIdlePrerender(deferred);
+  }
+
+  stopIdlePrerender() {
+    this.cancelIdlePrerender?.();
+    this.cancelIdlePrerender = undefined;
+  }
+
+  // Renders the remaining cards a few at a time while the window is idle.
+  // Cards that scroll into view first render themselves (LazyMarkdownRenderer.show).
+  startIdlePrerender(pending: LazyMarkdownRenderer[]) {
+    let next = 0;
+
+    const step = (deadline: { timeRemaining(): number; didTimeout: boolean }) => {
+      this.cancelIdlePrerender = undefined;
+
+      let done = 0;
+      while (next < pending.length && done < IDLE_BATCH) {
+        // Always make progress, but stop early if the browser has other work.
+        if (done > 0 && !deadline.didTimeout && deadline.timeRemaining() < 5) break;
+
+        const preview = pending[next++];
+        if (preview.activated || !(preview as any)._loaded) continue;
+        preview.activate();
+        done++;
+      }
+
+      if (next < pending.length) {
+        this.cancelIdlePrerender = scheduleIdle(this.getWindow(), step);
+      }
+    };
+
+    if (pending.length) this.cancelIdlePrerender = scheduleIdle(this.getWindow(), step);
   }
 
   validatePreviewCache(board: Board) {
@@ -184,6 +269,7 @@ export class KanbanView extends TextFileView implements HoverParent {
   onunload(): void {
     super.onunload();
 
+    this.stopIdlePrerender();
     this.previewQueue.clear();
     this.previewCache.clear();
     this.emitter.emit('queueEmpty');
@@ -229,6 +315,7 @@ export class KanbanView extends TextFileView implements HoverParent {
 
     if (clear) {
       this.activeEditor = null;
+      this.stopIdlePrerender();
       this.previewQueue.clear();
       this.previewCache.clear();
       this.emitter.emit('queueEmpty');

@@ -78,3 +78,21 @@ export class PromiseQueue {
     this.onComplete();
   }
 }
+
+/**
+ * Runs `cb` when the window is idle (requestIdleCallback), falling back to a
+ * short timeout where it is unavailable. Returns a function that cancels it.
+ */
+export function scheduleIdle(
+  win: Window & typeof globalThis,
+  cb: (deadline: { timeRemaining(): number; didTimeout: boolean }) => void,
+  timeout = 500
+): () => void {
+  if (typeof win.requestIdleCallback === 'function') {
+    const handle = win.requestIdleCallback(cb, { timeout });
+    return () => win.cancelIdleCallback(handle);
+  }
+
+  const handle = win.setTimeout(() => cb({ timeRemaining: () => 8, didTimeout: false }), 50);
+  return () => win.clearTimeout(handle);
+}
