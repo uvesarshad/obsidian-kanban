@@ -36,7 +36,7 @@ function CardNav({ siblings, onPrev, onNext }: CardNavProps) {
         <button
           type="button"
           className={`clickable-icon ${c('card-popup-nav-button')}`}
-          aria-label={t('Previous card' as any)}
+          aria-label={t('Previous card')}
           disabled={!prev}
           onClick={onPrev}
         >
@@ -48,7 +48,7 @@ function CardNav({ siblings, onPrev, onNext }: CardNavProps) {
         <button
           type="button"
           className={`clickable-icon ${c('card-popup-nav-button')}`}
-          aria-label={t('Next card' as any)}
+          aria-label={t('Next card')}
           disabled={!next}
           onClick={onNext}
         >

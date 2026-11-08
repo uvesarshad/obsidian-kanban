@@ -25,11 +25,9 @@ type Phase = 'open' | 'busy' | 'closing' | 'closed';
 
 // New strings; `as any` until they are added to the locale files.
 const removedMessage = () =>
-  t(
-    'This card was removed while the popup was open. Your text was copied to the clipboard.' as any
-  );
-const changedMessage = () => t('This card changed while you were editing it.' as any);
-const copiedMessage = () => t('Your text was copied to the clipboard.' as any);
+  t('This card was removed while the popup was open. Your text was copied to the clipboard.');
+const changedMessage = () => t('This card changed while you were editing it.');
+const copiedMessage = () => t('Your text was copied to the clipboard.');
 
 function copyText(text: string): Promise<boolean> {
   try {
@@ -260,7 +258,7 @@ export class CardModal extends Modal {
         new Notice(message, 10000);
       } else {
         console.error('Kanban: could not copy card text to the clipboard:\n' + text);
-        new Notice(`${t('Could not copy to the clipboard. Your text:' as any)}\n\n${text}`, 0);
+        new Notice(`${t('Could not copy to the clipboard. Your text:')}\n\n${text}`, 0);
       }
     });
   }

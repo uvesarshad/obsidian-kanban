@@ -29,9 +29,9 @@ export class ConflictModal extends Modal {
 
   onOpen() {
     this.modalEl.addClass(c('conflict-modal'));
-    this.titleEl.setText(t('This card changed while you were editing it.' as any));
+    this.titleEl.setText(t('This card changed while you were editing it.'));
     this.contentEl.createEl('p', {
-      text: t('Choose which version to keep.' as any),
+      text: t('Choose which version to keep.'),
     });
 
     const buttons = this.contentEl.createDiv(c('conflict-modal-buttons'));
@@ -43,11 +43,11 @@ export class ConflictModal extends Modal {
       });
     };
 
-    add(t('Copy mine to clipboard' as any), 'copy');
-    add(t('Keep the other version' as any), 'theirs');
+    add(t('Copy mine to clipboard'), 'copy');
+    add(t('Keep the other version'), 'theirs');
     // Deliberately no auto-focus: the Enter/Mod+Enter that closed the popup
     // must not be able to pick an answer by key repeat.
-    add(t('Keep my version' as any), 'mine', 'mod-cta');
+    add(t('Keep my version'), 'mine', 'mod-cta');
   }
 
   onClose() {
